@@ -11,32 +11,55 @@ import java.net.NetworkInterface
  * 2026-11-02 艾瑞泽 8 车机日志：真 iPhone 在这里填自己的 Wi-Fi 地址（热点上的随机化地址），车机记为
  * `mAutoReConnectMacAddress`，用来把热点上的终端与会话对上；mcarplay 一直填占位 `aa:bb:cc:dd:ee:ff`。
  *
- * Android 11+ 普通应用拿不到硬件地址，依次尝试：接口硬件地址 → sysfs 直读 →
- * 由 EUI-64 形式的链路本地 IPv6 反推。都失败返回 null（调用方保留旧值）。随机化地址的本地管理位是置位的，
- * 与蓝牙地址的校验不同，这里必须接受。
+ * Android 11+ 普通应用拿不到硬件地址，依次尝试：手动填写（「连接准备 → 本机 Wi-Fi 地址」）→
+ * 接口硬件地址 → sysfs 直读 → 由 EUI-64 形式的链路本地 IPv6 反推。都失败返回 null（调用方保留旧值）。
+ * 随机化地址的本地管理位是置位的，与蓝牙地址的校验不同，这里必须接受。
  */
 object WifiMacResolver {
+    const val SOURCE_MANUAL = "手动填写"
+    const val SOURCE_INTERFACE = "接口硬件地址"
+    const val SOURCE_SYSFS = "sysfs"
+    const val SOURCE_EUI64 = "链路本地 IPv6（EUI-64）"
+
     data class Resolved(
         val mac: String,
         val source: String,
     )
 
+    /** catplay 沿用的占位值；不是任何手机的真实地址，手动填写也要丢弃。 */
+    private const val PLACEHOLDER_MAC = "aa:bb:cc:dd:ee:ff"
+
     private val MAC_REGEX = Regex("(?i)\\b([0-9a-f]{2}:){5}[0-9a-f]{2}\\b")
     private val INTERFACE_NAME = Regex("[A-Za-z0-9_.-]{1,32}")
 
-    /** 与 [localAddress] 同一接口的 Wi-Fi MAC；须在后台线程调用。 */
-    fun resolve(localAddress: InetAddress?): Resolved? {
+    /**
+     * 与 [localAddress] 同一接口的 Wi-Fi MAC；须在后台线程调用。
+     *
+     * @param manualMac 用户在「连接准备 → 本机 Wi-Fi 地址」手工填写的地址；合法时最优先。
+     * @param allowDerivedEui64 false = REAL_WIFI_MAC 单变量实验：不采用 EUI-64 反推值，
+     *   只接受手动填写或接口/sysfs 读到的真实值，取不到返回 null（调用方回退占位值）。
+     */
+    fun resolve(
+        localAddress: InetAddress?,
+        manualMac: String? = null,
+        allowDerivedEui64: Boolean = true,
+    ): Resolved? {
+        manualMac?.let(::parseMac)?.takeUnless { it == PLACEHOLDER_MAC }?.let { return Resolved(it, SOURCE_MANUAL) }
         val nif = localAddress?.let { runCatching { NetworkInterface.getByInetAddress(it) }.getOrNull() } ?: return null
         val name = nif.name
-        runCatching { nif.hardwareAddress }.getOrNull()?.let(::formatMac)?.let { return Resolved(it, "接口硬件地址") }
+        runCatching { nif.hardwareAddress }.getOrNull()?.let(::formatMac)?.let { return Resolved(it, SOURCE_INTERFACE) }
         if (name != null && INTERFACE_NAME.matches(name)) {
             runCatching { File("/sys/class/net/$name/address").readText() }.getOrNull()?.let(::parseMac)?.let {
-                return Resolved(it, "sysfs")
+                return Resolved(it, SOURCE_SYSFS)
             }
         }
+        if (!allowDerivedEui64) return null
         val addresses = runCatching { nif.inetAddresses.toList() }.getOrDefault(emptyList())
-        return addresses.firstNotNullOfOrNull(::macFromEui64)?.let { Resolved(it, "链路本地 IPv6（EUI-64）") }
+        return addresses.firstNotNullOfOrNull(::macFromEui64)?.let { Resolved(it, SOURCE_EUI64) }
     }
+
+    /** 真实来源（手动填写 / 接口硬件地址 / sysfs）才算拿到真实 Wi-Fi MAC；EUI-64 反推只是近似。 */
+    fun isRealSource(resolved: Resolved?): Boolean = resolved != null && resolved.source != SOURCE_EUI64
 
     /** 文本里第一个可用的单播 MAC，输出小写冒号格式。 */
     internal fun parseMac(text: String?): String? {

@@ -62,11 +62,13 @@ import com.mcarplay.app.ui.PanelWindow
 import com.mcarplay.app.ui.ReceiverDetectionDialog
 import com.mcarplay.app.ui.TargetPickerController
 import com.mcarplay.app.ui.WhatsNewDialog
+import com.mcarplay.app.ui.WifiIdentityDialog
 import com.mcarplay.app.ui.kit.StepperView
 import com.mcarplay.app.ui.reconnectGuidanceBlock
 import com.mcarplay.app.update.WhatsNew
 import com.mcarplay.app.util.Bg
 import com.mcarplay.app.util.DeviceIdentity
+import com.mcarplay.app.util.WifiIdentity
 
 /**
  * 手机侧界面（Material 3 暗色重构，设计稿 design/phone-ui-proto.html）：
@@ -87,6 +89,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var autoJoinBadge: TextView
     private lateinit var btIdentityDesc: TextView
     private lateinit var btIdentityBadge: TextView
+    private lateinit var wifiIdentityDesc: TextView
+    private lateinit var wifiIdentityBadge: TextView
 
     private lateinit var heroDot: View
     private lateinit var heroStateText: TextView
@@ -850,6 +854,8 @@ class MainActivity : AppCompatActivity() {
         autoJoinBadge = findViewById(R.id.autoJoinBadge)
         btIdentityDesc = findViewById(R.id.btIdentityDesc)
         btIdentityBadge = findViewById(R.id.btIdentityBadge)
+        wifiIdentityDesc = findViewById(R.id.wifiIdentityDesc)
+        wifiIdentityBadge = findViewById(R.id.wifiIdentityBadge)
         heroDot = findViewById(R.id.heroDot)
         heroStateText = findViewById(R.id.heroStateText)
         heroSubline = findViewById(R.id.heroSubline)
@@ -1128,6 +1134,9 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<LinearLayout>(R.id.rowBtIdentity).setOnClickListener {
             BtIdentityDialog.show(this) { updateReadyRow() }
+        }
+        findViewById<LinearLayout>(R.id.rowWifiIdentity).setOnClickListener {
+            WifiIdentityDialog.show(this) { updateReadyRow() }
         }
 
         // ---- 车机热点自动入网状态行（系统网络建议）----
@@ -1681,6 +1690,7 @@ class MainActivity : AppCompatActivity() {
         if (nativeAudio) ready++
         updateAutoJoinRow()
         updateBtIdentityRow()
+        updateWifiIdentityRow()
         // 2026-12-29：SSID 输入框已改为只读（车机经蓝牙下发后自动显示），
         // 不再由用户填写。故这项改判「本进程是否已知车机热点 SSID」——
         // 与只读显示语义一致，且不会因禁用输入而在连接前永远卡 3/4。
@@ -1798,6 +1808,21 @@ class MainActivity : AppCompatActivity() {
             .rotation(if (expanded) 180f else 0f)
             .setDuration(250L)
             .start()
+    }
+
+    /** 「本机 Wi-Fi 地址（AirPlay）」行：只展示是否手动填写；留空即自动解析。 */
+    private fun updateWifiIdentityRow() {
+        val manual = WifiIdentity.manualMac(this)
+        val ready = manual != null
+        wifiIdentityBadge.background.mutate().setTint(getColor(if (ready) R.color.m3_ok_dot else R.color.m3_amber))
+        wifiIdentityBadge.setTextColor(getColor(if (ready) R.color.m3_ok else R.color.m3_on_sec_container))
+        wifiIdentityBadge.text = getString(if (ready) R.string.main_badge_ready else R.string.ma_badge_not_set)
+        wifiIdentityDesc.text =
+            if (manual != null) {
+                getString(R.string.ma_wifi_identity_set, manual)
+            } else {
+                getString(R.string.ma_wifi_identity_missing)
+            }
     }
 
     /** 「本机蓝牙地址」行：只读缓存 / 手动填写 / 已保存的值。 */

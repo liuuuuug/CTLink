@@ -26,6 +26,7 @@ import com.mcarplay.app.net.EndpointHosts
 import com.mcarplay.app.net.TcpLiveness
 import com.mcarplay.app.net.WifiMacResolver
 import com.mcarplay.app.util.DeviceIdentity
+import com.mcarplay.app.util.WifiIdentity
 import java.io.IOException
 import java.net.Inet6Address
 import java.net.InetAddress
@@ -1483,22 +1484,35 @@ class AirPlayClient(
             log("AIRPLAY: 计时服务未启动（继续，但媒体时钟无法同步）")
         }
         if (policy.authSetupBeforeSession) runAuthSetup()
-        val wifiMac =
-            if (policy.reportWifiMacInSetup) {
-                WifiMacResolver.resolve(socket?.localAddress).also { resolved ->
-                    log(
-                        resolved?.let { "AIRPLAY: SETUP macAddress=本机 Wi-Fi 地址（来源：${it.source}）" }
-                            ?: "AIRPLAY: 未取得本机 Wi-Fi 地址——SETUP macAddress 仍用占位值",
-                    )
-                }
-            } else {
-                null
-            }
         val isCt5 =
             Ct5Iap2Timing.isCt5A2LL(
                 currentEndpoint.receiverSignals.manufacturer,
                 currentEndpoint.receiverSignals.model,
             )
+        // REAL_WIFI_MAC 单变量开关：只对 CT5 A2LL 生效，关闭时保留原自动解析（含 EUI-64 反推）。
+        val ct5RealWifiMacProbe = isCt5 && CompatibilityPrefs.ct5RealWifiMacSetupRuntime
+        val manualWifiMac = context?.let(WifiIdentity::manualMac)
+        val wifiMac =
+            if (policy.reportWifiMacInSetup) {
+                WifiMacResolver
+                    .resolve(
+                        socket?.localAddress,
+                        manualMac = manualWifiMac,
+                        allowDerivedEui64 = !ct5RealWifiMacProbe,
+                    ).also { resolved ->
+                        log(
+                            resolved?.let { "AIRPLAY: SETUP macAddress=本机 Wi-Fi 地址（来源：${it.source}）" }
+                                ?: "AIRPLAY: 未取得本机 Wi-Fi 地址——SETUP macAddress 仍用占位值" +
+                                if (ct5RealWifiMacProbe) {
+                                    "（REAL_WIFI_MAC 单变量实验不采用 EUI-64 反推值；可在「连接准备 → 本机 Wi-Fi 地址」手动填写）"
+                                } else {
+                                    ""
+                                },
+                        )
+                    }
+            } else {
+                null
+            }
         // CT5 单变量实验开关（默认关闭）：设置页开关或系统属性任一开启时先做视频单流 SETUP，
         // 不修改 Pair-Setup / Pair-Verify，也不一次改动多个变量。
         val ct5VideoOnlyProbe =
@@ -1575,7 +1589,8 @@ class AirPlayClient(
                 val current =
                     Ct5Iap2Timing.currentSetupProbe(
                         videoOnly = ct5VideoOnlyProbe,
-                        wifiMacResolved = wifiMac != null,
+                        // EUI-64 反推值不算「已拿到真实 Wi-Fi MAC」，否则 500 时会把排查引向已满足的条件。
+                        wifiMacResolved = WifiMacResolver.isRealSource(wifiMac),
                     )
                 val next =
                     Ct5Iap2Timing.nextSetupProbe(
@@ -1587,7 +1602,12 @@ class AirPlayClient(
                         Ct5Iap2Timing.Phase.SETUP_FAILED,
                         "status=$statusLine videoOnly=$ct5VideoOnlyProbe " +
                             "macAddress来源=${wifiMac?.source ?: "占位值"} 当前步骤=$current 单变量下一步=$next" +
-                            "（只改一个变量，不回退 Pair-Setup/Pair-Verify）",
+                            "（只改一个变量，不回退 Pair-Setup/Pair-Verify）" +
+                            if (wifiMac?.source == WifiMacResolver.SOURCE_EUI64) {
+                                "；EUI-64 反推值不是真实 Wi-Fi MAC，可在「连接准备 → 本机 Wi-Fi 地址」手动填写"
+                            } else {
+                                ""
+                            },
                     ),
                 )
             }

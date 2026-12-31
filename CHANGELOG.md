@@ -3,6 +3,26 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.4] - 2026-12-31
+
+> **v1.0.4：AirPlay SETUP 本机 Wi-Fi 地址可手动填写 + CT5 REAL_WIFI_MAC 单变量实验。** 针对 CT5（AirTunes/450.14.1）在 Pair-Setup / Pair-Verify 均通过后仍对初始 SETUP 回 `RTSP/1.0 500`、且日志显示 `macAddress` 只能由链路本地 IPv6（EUI-64）反推的问题：在「连接准备」新增「本机 Wi-Fi 地址（AirPlay）」手填入口，填写后优先作为 SETUP 的 `macAddress`；设置页新增默认关闭的 CT5 REAL_WIFI_MAC 单变量开关。不改 iAP2 / 蓝牙身份逻辑，不改 Pair-Setup / Pair-Verify，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **本机 Wi-Fi 地址手填**：主页「连接准备」新增「本机 Wi-Fi 地址（AirPlay）」行与 `WifiIdentityDialog`；填写值存于独立偏好 `wifi_identity`（与蓝牙 MAC 分开，不混填），校验接受随机化地址（本地管理位置位，如 `C2:…`），拒绝组播、全 0、全 F、`02:00:00:00:00:00` 与占位 `aa:bb:cc:dd:ee:ff`。`WifiMacResolver` 取值顺序变为：手动填写 > 接口硬件地址 > sysfs > 链路本地 IPv6（EUI-64）反推；SETUP 日志与界面标注来源。
+- **CT5 REAL_WIFI_MAC 单变量开关**：设置 → 显示页新增默认关闭的开关（`CompatibilityPrefs.ct5RealWifiMacSetup`），仅对识别为 CT5 A2LL 的车机生效；开启后 SETUP 的 `macAddress` 不再采用 EUI-64 反推值，只接受手动填写或接口/sysfs 读到的真实值，取不到时退回占位值并写日志提示；下次连接起效。
+- **诊断准确性**：CT5 单变量探针的「已拿到真实 Wi-Fi MAC」判定改用 `WifiMacResolver.isRealSource()`，EUI-64 反推不再算已满足，避免 SETUP 500 时把排查引向已满足的条件；`SETUP_FAILED` 日志在来源为 EUI-64 时附上手填入口提示。
+- **验证**：`spotlessCheck`、`:app:testDebugUnitTest`（含新增 `WifiIdentityTest` 与 `WifiMacResolverTest` 手动/占位/EUI-64 用例）、`:app:lintDebug`、`:app:assembleDebug`、`:app:assembleRelease`、`:app:assembleDebugAndroidTest` 全部通过。
+- **兼容与升级**：签名密钥沿用 `ctlink`，可从 `v1.0.0` / `v1.0.1` / `v1.0.2` / `v1.0.3` 直接覆盖升级。
+
+### English
+- **Manual Wi-Fi address:** the Connect tab now has a "Phone Wi-Fi address (AirPlay)" row and `WifiIdentityDialog`; the value is stored in its own `wifi_identity` preference (separate from the Bluetooth MAC) and accepts randomized addresses (locally administered bit set, e.g. `C2:…`) while rejecting multicast, all-zero, all-F, `02:00:00:00:00:00` and the placeholder `aa:bb:cc:dd:ee:ff`. `WifiMacResolver` now prefers the manual value, then interface hardware address, then sysfs, then the EUI-64 link-local derivation; the SETUP log and UI show the source.
+- **CT5 REAL_WIFI_MAC probe:** a new default-off switch on the Settings → Display page (`CompatibilityPrefs.ct5RealWifiMacSetup`) applies only to receivers identified as CT5 A2LL; when on, the SETUP `macAddress` no longer uses the EUI-64 derived value and accepts only the manual value or an interface/sysfs value, falling back to the placeholder with a log hint; applies on the next connection.
+- **Diagnostics accuracy:** the CT5 probe's "real Wi-Fi MAC available" check now uses `WifiMacResolver.isRealSource()`, so the EUI-64 derived value no longer counts as satisfied and a SETUP 500 is not misattributed; the `SETUP_FAILED` log appends the manual-entry hint when the source is EUI-64.
+- **Validation:** `spotlessCheck`, `:app:testDebugUnitTest` (including the new `WifiIdentityTest` and manual/placeholder/EUI-64 cases in `WifiMacResolverTest`), `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:assembleDebugAndroidTest` all pass.
+- **Compatibility and upgrade:** same `ctlink` signing key; upgrades in place from `v1.0.0` / `v1.0.1` / `v1.0.2` / `v1.0.3`.
+
+**Full Changelog**: https://github.com/liuuuuug/CTLink/compare/v1.0.3...v1.0.4
+
 ## [v1.0.3] - 2026-12-31
 
 > **v1.0.3：明确支持范围 + 身份解析加固。** 承接 v1.0.2 移除硬编码蓝牙 MAC，进一步限定实车支持范围、完善首次连接引导，并堵住「未填 MAC 时仍下发占位地址」与「填完 MAC 不自动续连」两个逻辑漏洞。不改 iAP2 / AirPlay 协议时序，不新增或改变实车兼容性结论。

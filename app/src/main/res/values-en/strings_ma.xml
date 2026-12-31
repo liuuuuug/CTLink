@@ -89,6 +89,8 @@
     <string name="ma_audio_granted">Allowed</string>
     <string name="ma_audio_projection_ready">Screen-capture permission ready · optional when connecting</string>
     <string name="ma_badge_not_set">Not set</string>
+    <string name="ma_wifi_identity_missing">Not set · optional; enter the phone Wi-Fi MAC seen by the hotspot when SETUP returns 500</string>
+    <string name="ma_wifi_identity_set">%1$s · manually entered (AirPlay SETUP macAddress)</string>
     <string name="ma_bt_identity_missing">Not available · tap to enter the phone Bluetooth address (the head unit needs the real MAC to issue hotspot credentials)</string>
     <string name="ma_badge_not_ready">Not ready</string>
     <string name="ma_scan_denied_status">Nearby devices permission not granted, so scanning is unavailable; allow it in system settings and reopen this dialog</string>

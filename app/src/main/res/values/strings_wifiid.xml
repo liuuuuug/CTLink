@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="zh-rCN">
+    <string name="wifi_identity_title">本机 Wi-Fi 地址（AirPlay）</string>
+    <string name="wifi_identity_intro">部分车机（如 CT5）在 AirPlay SETUP 时会核对手机连上车机热点所用的 Wi-Fi 地址。Android 普通应用通常读不到硬件地址，只能由链路本地 IPv6 反推；如果 SETUP 收到 500，请到手机当前连接的车机热点详情（或车机已连设备列表）查到本机 Wi-Fi MAC 后填在这里。随机化地址（本地管理位置位，如 C2:…）可以照填；留空则继续自动解析。</string>
+    <string name="wifi_identity_current">当前使用：%1$s</string>
+    <string name="wifi_identity_value">%1$s（%2$s）</string>
+    <string name="wifi_identity_manual_source">手动填写</string>
+    <string name="wifi_identity_auto">未填写 · 自动解析（手动 > 接口硬件地址 > sysfs > IPv6 反推 > 占位值）</string>
+    <string name="wifi_identity_hint">例如 C2:11:22:33:44:55</string>
+    <string name="wifi_identity_clear">清除手动地址</string>
+    <string name="wifi_identity_empty">请输入 12 位十六进制 Wi-Fi 地址</string>
+    <string name="wifi_identity_invalid">地址格式不对，或填的是组播/全 0/占位地址（例如 aa:bb:cc:dd:ee:ff 是 AirPlay 占位值）</string>
+</resources>

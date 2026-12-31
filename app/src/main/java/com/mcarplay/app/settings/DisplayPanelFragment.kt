@@ -133,6 +133,14 @@ class DisplayPanelFragment : SettingsPanelFragment() {
             CompatibilityPrefs.setCt5VideoOnlySetup(ctx, enabled)
             hostToast(getString(if (enabled) R.string.sf_ct5_video_only_on else R.string.sf_ct5_video_only_off))
         }
+        bindToggle(
+            view.findViewById(R.id.btnCt5RealWifiMacOn),
+            view.findViewById(R.id.btnCt5RealWifiMacOff),
+            CompatibilityPrefs.ct5RealWifiMacSetup(ctx),
+        ) { enabled ->
+            CompatibilityPrefs.setCt5RealWifiMacSetup(ctx, enabled)
+            hostToast(getString(if (enabled) R.string.sf_ct5_real_wifi_mac_on else R.string.sf_ct5_real_wifi_mac_off))
+        }
 
         view.findViewById<View>(R.id.experimentalWiredUsbSection).visibility = View.GONE
 

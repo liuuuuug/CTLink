@@ -16,6 +16,7 @@
     <string name="main_checking">检查中…</string>
     <string name="main_badge_ready">就绪</string>
     <string name="main_bt_identity_title">本机蓝牙地址</string>
+    <string name="main_wifi_identity_title">本机 Wi-Fi 地址（AirPlay）</string>
     <string name="cd_bluetooth">蓝牙</string>
     <string name="main_bt_title">蓝牙配对</string>
     <string name="main_pick_device">选择设备</string>

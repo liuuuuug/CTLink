@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wifi_identity_title">Phone Wi-Fi address (AirPlay)</string>
+    <string name="wifi_identity_intro">Some receivers (such as the CT5) check the phone\'s Wi-Fi address on the head-unit hotspot during AirPlay SETUP. Ordinary Android apps usually cannot read the hardware address and fall back to a value derived from the link-local IPv6 address; if SETUP returns 500, find this phone\'s Wi-Fi MAC in the hotspot details of the current connection (or the head unit\'s client list) and enter it here. Randomized addresses (locally administered bit set, e.g. C2:…) are accepted. Leave empty to keep automatic resolution.</string>
+    <string name="wifi_identity_current">In use: %1$s</string>
+    <string name="wifi_identity_value">%1$s (%2$s)</string>
+    <string name="wifi_identity_manual_source">manually entered</string>
+    <string name="wifi_identity_auto">not set · automatic (manual > interface hardware address > sysfs > IPv6 derived > placeholder)</string>
+    <string name="wifi_identity_hint">e.g. C2:11:22:33:44:55</string>
+    <string name="wifi_identity_clear">Clear manual address</string>
+    <string name="wifi_identity_empty">Enter a 12-digit hexadecimal Wi-Fi address</string>
+    <string name="wifi_identity_invalid">The format is wrong, or this is a multicast/all-zero/placeholder address (aa:bb:cc:dd:ee:ff, for example, is the AirPlay placeholder)</string>
+</resources>

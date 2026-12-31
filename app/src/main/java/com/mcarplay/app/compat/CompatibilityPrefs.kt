@@ -20,6 +20,7 @@ object CompatibilityPrefs {
 
     private const val KEY_EXPERIMENTAL_WIRED_USB = "compat_experimental_wired_usb"
     private const val KEY_CT5_VIDEO_ONLY_SETUP = "compat_ct5_video_only_setup"
+    private const val KEY_CT5_REAL_WIFI_MAC_SETUP = "compat_ct5_real_wifi_mac_setup"
 
     const val EXPERIMENTAL_WIRED_USB_DEFAULT = false
     const val PLAIN_FALLBACK_DEFAULT = false
@@ -27,6 +28,7 @@ object CompatibilityPrefs {
     const val CHERY_DISABLE_BLUETOOTH_DEFAULT = false
     const val TRANSCODE_ON_GEOMETRY_MISMATCH_DEFAULT = false
     const val CT5_VIDEO_ONLY_SETUP_DEFAULT = false
+    const val CT5_REAL_WIFI_MAC_SETUP_DEFAULT = false
 
     /** 进程内缓存，供 [ReceiverCompatibility.resolve] 在无 Context 调用处读取；启动与设置变更时同步。 */
     @Volatile
@@ -43,10 +45,16 @@ object CompatibilityPrefs {
     var ct5VideoOnlySetupRuntime: Boolean = CT5_VIDEO_ONLY_SETUP_DEFAULT
         private set
 
+    /** 进程内缓存，供 [com.mcarplay.app.airplay.AirPlayClient] 读取 CT5 REAL_WIFI_MAC 单变量开关。 */
+    @Volatile
+    var ct5RealWifiMacSetupRuntime: Boolean = CT5_REAL_WIFI_MAC_SETUP_DEFAULT
+        private set
+
     fun loadRuntime(context: Context) {
         cheryDisableBluetoothRuntime = cheryDisableBluetooth(context)
         transcodeOnGeometryMismatchRuntime = transcodeOnGeometryMismatch(context)
         ct5VideoOnlySetupRuntime = ct5VideoOnlySetup(context)
+        ct5RealWifiMacSetupRuntime = ct5RealWifiMacSetup(context)
     }
 
     /** Recognize a generic identity only for a receiver previously confirmed by its normal identity. */
@@ -197,5 +205,27 @@ object CompatibilityPrefs {
             .putBoolean(KEY_CT5_VIDEO_ONLY_SETUP, enabled)
             .apply()
         ct5VideoOnlySetupRuntime = enabled
+    }
+
+    /**
+     * CT5 A2LL 单变量实验 REAL_WIFI_MAC（默认关）：AirPlay SETUP 的 `macAddress` 只接受真实来源
+     * （手动填写，或接口硬件地址/sysfs），不再采用由链路本地 IPv6（EUI-64）反推的值；取不到时
+     * 退回占位值。仅当接收端被识别为 CT5 A2LL 时生效，不回退 Pair-Setup / Pair-Verify，下次连接起效。
+     */
+    fun ct5RealWifiMacSetup(context: Context): Boolean =
+        context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_CT5_REAL_WIFI_MAC_SETUP, CT5_REAL_WIFI_MAC_SETUP_DEFAULT)
+
+    fun setCt5RealWifiMacSetup(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        context
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_CT5_REAL_WIFI_MAC_SETUP, enabled)
+            .apply()
+        ct5RealWifiMacSetupRuntime = enabled
     }
 }

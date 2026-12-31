@@ -82,7 +82,7 @@ other vehicle.
 
 ## Features and status
 
-**Status:** experimental, current release `v1.0.3`.
+**Status:** experimental, current release `v1.0.4`.
 
 | Feature | Status |
 | --- | --- |
