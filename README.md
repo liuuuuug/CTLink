@@ -69,7 +69,7 @@ other vehicle.
 
 ## Features and status
 
-**Status:** experimental, current release `v1.0.0`.
+**Status:** experimental, current release `v1.0.1`.
 
 | Feature | Status |
 | --- | --- |

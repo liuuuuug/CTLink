@@ -3,6 +3,24 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.1] - 2026-12-31
+
+> **v1.0.1 工程整理版**：在 v1.0.0 基础上只做文档、构建与 CI 整理；已验证的连接链路（iAP2 配对、Wi-Fi / AirPlay 建立与恢复、CarWith / CarLife 通道）源码逻辑零改动。本条目仅标识发布产物，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **许可随包分发**：构建任务 `bundleRootAssets` 把根目录 `LICENSE`、`NOTICE`、`DISCLAIMER.md`、`THIRD_PARTY_NOTICES.md` 原样打入 APK 的 `assets/legal/`，同时继续生成 `assets/changelog/CHANGELOG.md`。
+- **文档与工程整理**：`docs/` 分层重组，重写 `AGENTS.md`、`BUILD.md`、`README`/`README.zh-CN`，新增 `CONTRIBUTING.md`；源码注释中过时的文档路径与已移除依赖（Shizuku / AIDL）措辞更新；`tools/prepare_upload.py` 补收 `.sh`；`tools/requirements.txt` 为 Windows 声明 `tzdata`；修复 Instrumentation 工作流包名与遗留源集；测试替身线程安全化；工程名对齐 `CTLink`。
+- **验证**：`spotlessCheck`、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`、`:app:assembleRelease`、`:app:assembleDebugAndroidTest` 全部通过；`tools` Python 测试 101 项通过；APK 解包确认 `assets/legal/` 文件与仓库根文件逐字节一致。
+- **兼容与升级**：签名密钥沿用 `ctlink`，已装 `v1.0.0` 可直接覆盖升级；`v1.0.0` APK 未内嵌许可文件，本版起补齐。
+
+### English
+- **License shipped in the APK:** the `bundleRootAssets` build task copies root `LICENSE`, `NOTICE`, `DISCLAIMER.md` and `THIRD_PARTY_NOTICES.md` verbatim into `assets/legal/`, alongside `assets/changelog/CHANGELOG.md`.
+- **Documentation and engineering cleanup:** `docs/` reorganised; `AGENTS.md`, `BUILD.md`, `README`/`README.zh-CN` rewritten; `CONTRIBUTING.md` added; stale documentation paths and removed-dependency wording (Shizuku / AIDL) cleaned up in source comments; `tools/prepare_upload.py` now includes `.sh`; `tools/requirements.txt` declares `tzdata` for Windows; instrumentation workflow package IDs and legacy source sets repaired; thread-safe test fakes; project name aligned to `CTLink`.
+- **Validation:** `spotlessCheck`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:assembleDebugAndroidTest` all pass; 101 Python tool tests pass; the packaged APK was unpacked and its `assets/legal/` files match the repository root byte for byte.
+- **Compatibility and upgrade:** same `ctlink` signing key, so `v1.0.0` installs upgrade in place; `v1.0.0` shipped without license files, this release includes them.
+
+**Full Changelog**: https://github.com/liuuuuug/CTLink/compare/v1.0.0...v1.0.1
+
 ## [v1.0.0] - 2026-12-31
 
 > **CTLink 首个正式开源发布（signed release）。** 由 CT5 精简版整理而来，应用内更新源固定为 `liuuuuug/CTLink`。本条目仅标识发布产物，不新增或改变实车兼容性结论。
