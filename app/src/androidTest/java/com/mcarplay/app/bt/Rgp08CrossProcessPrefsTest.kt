@@ -490,7 +490,8 @@ class Rgp08CrossProcessPrefsTest {
     private companion object {
         const val ARG_MARKER = "marker"
         const val ARG_RUN_ID = "runId"
-        const val PACKAGE = "com.mcarplay.app"
+        val PACKAGE: String
+            get() = InstrumentationRegistry.getInstrumentation().targetContext.packageName
         const val KEY_STATES = "auto_reconnect_guard_states"
         const val HANDOFF_KEY = "mcarplay.test.handoff"
         const val SENTINEL = "kept-through-rgp08"
@@ -504,7 +505,9 @@ class Rgp08CrossProcessPrefsTest {
         const val PROBE_STARTUP_REPLY_TIMEOUT_SECONDS = 60L
         const val RECONNECT_TIMEOUT_SECONDS = 60L
         val LEGACY_KEYS = ReconnectPrefsInstrumentationTestSupport.LEGACY_KEYS
-        val WARM_SERVICE = ComponentName(PACKAGE, "com.mcarplay.app.debug.ReconnectPrefsWarmService")
-        val COLD_SERVICE = ComponentName(PACKAGE, "com.mcarplay.app.debug.ReconnectPrefsColdService")
+        val WARM_SERVICE: ComponentName
+            get() = ComponentName(PACKAGE, "com.mcarplay.app.debug.ReconnectPrefsWarmService")
+        val COLD_SERVICE: ComponentName
+            get() = ComponentName(PACKAGE, "com.mcarplay.app.debug.ReconnectPrefsColdService")
     }
 }

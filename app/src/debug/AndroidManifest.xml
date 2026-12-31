@@ -7,5 +7,14 @@
             android:exported="true"
             android:permission="android.permission.DUMP"
             android:foregroundServiceType="connectedDevice" />
+        <!-- Debug-only RGP08 process probes; they are not production components. -->
+        <service
+            android:name=".debug.ReconnectPrefsWarmService"
+            android:exported="false"
+            android:process=":rgp08Warm" />
+        <service
+            android:name=".debug.ReconnectPrefsColdService"
+            android:exported="false"
+            android:process=":rgp08Cold" />
     </application>
 </manifest>

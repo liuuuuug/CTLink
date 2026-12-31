@@ -33,7 +33,9 @@ sdk.dir=/path/to/android-sdk
 | `versionName` | `1.0.0`（`appVersionName`） | 单一版本来源 |
 
 `namespace` 与 `applicationId` 不一致是有意保留的历史结果，**不要为了统一而改名**：改 `applicationId` 会让所有已安装用户无法覆盖升级。
-`app/src/standardDebug/` 与 `app/src/androidTestStandardDebug/` 是已删除 flavor 的遗留目录，不参与任何变体编译，不要往里面加代码。
+`app/src/standardDebug/` 与 `app/src/androidTestStandardDebug/` 是已删除 flavor 的遗留目录，现已清空并删除：其中
+RGP08 探针服务（`ReconnectPrefsWarmService` / `ReconnectPrefsColdService`，非导出、仅 instrumentation 测试绑定）已迁到
+`app/src/debug/`，`Rgp08CrossProcessPrefsTest` 已迁到 `app/src/androidTest/`，两者只进入 debug 与 androidTest 变体。
 
 | 变体 | 用途 | 是否可公开 |
 | --- | --- | --- |
@@ -117,7 +119,7 @@ GitHub Actions 工作流（`.github/workflows/`）：
 | --- | --- | --- |
 | `android-ci.yml` | push / PR（忽略 `*.md`、`docs/**` 等纯文档路径） | Python 单测 → `spotlessCheck :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` → 上传 debug APK 与 `SHA256SUMS.txt` |
 | `android-release.yml` | 推送 `v*` 标签（`Signed APK`） | 校验标签与 `appVersionName` 一致 → Python 单测 → Gradle 门禁 → 用 Secrets 还原签名并构建 `assembleRelease(requireReleaseSigning)` → 校验签名 → 发布 GitHub Release |
-| `android-instrumentation.yml` | 每次 push（含纯文档提交）与 PR | 在模拟器上跑蓝牙重连偏好双进程测试（macOS Intel runner，约 45 分钟） |
+| `android-instrumentation.yml` | push / PR 且改动 `app/**`、`gradle/**`、构建脚本或工作流自身（纯文档提交跳过） | 在模拟器上跑 RGP07 / RGP08 蓝牙重连偏好进程测试（macOS Intel runner，约 45 分钟；目标包名 `com.ct5carwith.bridge`，测试 APK `com.ct5carwith.bridge.test`） |
 
 发布步骤：
 

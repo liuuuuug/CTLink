@@ -3,7 +3,20 @@ name: Instrumentation
 on:
   push:
     branches: ['**']
+    # 只在会改变 APK 或测试内容的路径上跑模拟器；纯文档提交由 Android CI / Signed APK 覆盖。
+    paths: &code-paths
+      - 'app/**'
+      - '.github/actions/**'
+      - '.github/scripts/run-rgp07-rgp08.sh'
+      - '.github/workflows/android-instrumentation.yml'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'gradlew.bat'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
   pull_request:
+    paths: *code-paths
   workflow_dispatch:
 
 permissions:
@@ -23,9 +36,11 @@ jobs:
     runs-on: ${{ vars.INSTRUMENTATION_RUNNER_LABEL || 'macos-15-intel' }}
     timeout-minutes: 45
     env:
-      PACKAGE_ID: com.mcarplay.app
+      # applicationId 是 com.ct5carwith.bridge（见 app/build.gradle.kts）；androidTest 包名在其后加 .test。
+      # 测试类与探针服务类仍按 namespace（com.mcarplay.app.*）命名。
+      PACKAGE_ID: com.ct5carwith.bridge
       INSTRUMENTATION_RUNNER_LABEL: ${{ vars.INSTRUMENTATION_RUNNER_LABEL || 'macos-15-intel' }}
-      INSTRUMENTATION_TARGET: com.mcarplay.app.test/androidx.test.runner.AndroidJUnitRunner
+      INSTRUMENTATION_TARGET: com.ct5carwith.bridge.test/androidx.test.runner.AndroidJUnitRunner
       PHASE1_CLASS: com.mcarplay.app.bt.Phase1WriterTest
       PHASE2_CLASS: com.mcarplay.app.bt.Phase2ReaderTest
       RGP08_CLASS: com.mcarplay.app.bt.Rgp08CrossProcessPrefsTest

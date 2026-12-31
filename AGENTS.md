@@ -41,13 +41,13 @@ tree; `buildFeatures.aidl` is still switched on in `app/build.gradle.kts` but no
 
 Resources and assets are in `app/src/main/res/` and `app/src/main/assets/`. Other source sets:
 
-- `app/src/debug/`: debug-only `BtAnchorService` (bench emulation only; not evidence for vehicle support).
-- `app/src/standardDebug/` and `app/src/androidTestStandardDebug/`: leftover directories of the removed `standard`
-  flavor. No active flavor or build type consumes them, so they are not compiled; treat them as dead files.
+- `app/src/debug/`: debug-only components: `BtAnchorService` (bench emulation only; not evidence for vehicle support)
+  and the RGP08 process-probe services `ReconnectPrefsWarmService` / `ReconnectPrefsColdService` (non-exported,
+  bound only by instrumentation tests, each in its own `:rgp08*` process).
 - `app/src/test/java/`: JVM unit tests, including protocol replay under `replay/`; fixture notes in
   `app/src/test/resources/carplay/fixtures/`.
-- `app/src/androidTest/`: emulator instrumented tests for the two-process reconnect-preference contract
-  (`Phase1WriterTest`, `Phase2ReaderTest`).
+- `app/src/androidTest/java/`: emulator instrumented tests for the two-process reconnect-preference contract
+  (`Phase1WriterTest`, `Phase2ReaderTest` and the cross-process prefs test `Rgp08CrossProcessPrefsTest`).
 
 Python tools in `tools/`: `carlife_probe.py` (CarLife loopback probe, writes raw H.264), `analyze_diagnostics.py` (offline
 summary of a redacted support report), `compare_diagnostics.py` (diffs two reports of the same scenario: timeline order
@@ -104,7 +104,8 @@ Do not add an `applicationIdSuffix` to `debug`: the debug package is the daily-u
 CI: `android-ci.yml` runs Python tests, the Gradle gate and a debug APK artifact on every push / PR that touches non-doc
 paths; `android-release.yml` runs on `v*` tags and publishes the signed APK, `SHA256SUMS.txt` and
 `signing-certificate.txt` to the GitHub Release; `android-instrumentation.yml` runs the reconnect-preference
-instrumented tests on an emulator for every push (also doc-only commits) and is the expensive job.
+instrumented tests (RGP07 / RGP08) on an emulator for pushes / PRs that touch code or build paths (docs-only commits
+are skipped) and is the expensive job.
 
 ## Coding Style & Naming Conventions
 
