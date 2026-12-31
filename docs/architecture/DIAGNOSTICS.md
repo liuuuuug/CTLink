@@ -1,6 +1,6 @@
 # Connection Diagnostics
 
-[English README](../README.md) | [中文说明](../README.zh-CN.md)
+[English README](../../README.md) | [中文说明](../../README.zh-CN.md)
 
 > **现状（2026-12-30 精简版）**：项目已移除 `remote` 调试变体、远程调试桥与云端桥。
 > 运行日志始终全量明文落盘；每次导出由用户在「脱敏版（默认）」与「未脱敏版（全量不截断）」
@@ -81,7 +81,7 @@ still-redacted recent runtime history.
   upper-layer Start. Phone `BT_LINK` is only an approximate alignment point, and
   this hint neither stops the phone attempt nor promises an automatic retry.
   That window was observed only on that head unit. The report mapping and software /
-  on-device checks are in [the Arrizo 8 regression matrix](ARRIZO8-PROTOCOL-REGRESSION.md).
+  on-device checks are in [the Arrizo 8 regression matrix](../protocol/ARRIZO8-PROTOCOL-REGRESSION.md).
 - Source H.264 frames, video transport writes, native PCM chunks and sent audio
   packets are separate evidence. Writes do not prove receiver display or sound.
 - `SCREEN_OUTPUT` events and the snapshot field `screenSuspended` distinguish an

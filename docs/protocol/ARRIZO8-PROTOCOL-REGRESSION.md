@@ -59,7 +59,7 @@ MCU 为 `M1E_IC2172_18_01_41.11_250609_R`，与仓库已有艾瑞泽 8 证据的
 
 - 手机侧已注册 `…cafe` 与 `2d8d2466…`。`…cafe` 承载 iAP2，`2d8d2466…` 声明能力。两个 WiAP v2 注册错误字符串
   分别来自不同角色的实现，车机报告里的 `ec884348…` 对应上表的 Sink 分支。Android 公共 RFCOMM API 接收服务名和服务 UUID，
-  EIR 载荷由系统蓝牙管理。[PhoneSdpRecords](../app/src/main/java/com/mcarplay/app/bt/PhoneSdpRecords.kt)
+  EIR 载荷由系统蓝牙管理。[PhoneSdpRecords](../../app/src/main/java/com/mcarplay/app/bt/PhoneSdpRecords.kt)
 - `DeviceIdVendorSource`、`DeviceIdVendor`、`AppleDevFeatures`、`GAPAFlags` 在 `bluetoothd` 中有设备属性读写引用，
   如 `0x10041a794`、`0x10041a7ac`、`0x10041a804` 和 `0x10041aa74`。要验证奇瑞会不会读取其中的字段，需要车机查询和回复。
   标准 SDP Device ID 的服务类为 PnP Information (`0x1200`)，`VendorID` (`0x0201`) 与 `VendorIDSource` (`0x0205`) 一起解释。
@@ -68,16 +68,16 @@ MCU 为 `M1E_IC2172_18_01_41.11_250609_R`，与仓库已有艾瑞泽 8 证据的
   `wirelessCarPlayAvailable` 布尔对象。`0x100030654` 有显式传 `kCFBooleanFalse` 的调用路径。mcarplay 的 `0x4300`
   发送组 1 的 `available=1` 与本机蓝牙标识。`0x1D01` 是车机回给手机的 IdentificationInformation，手机的响应为 `0x1D02`。
   Wireless CarPlay transport component 属于车机身份声明。两条消息都在 RFCOMM 建链后出现。
-  [Iap2SenderSession](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1086)
+  [Iap2SenderSession](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1086)
 - 10 月 31 日一台艾瑞泽 8 在临时增加 `2d8d2466…` 公告并配对后，`isSupportCarplay()` 由 `false` 变为 `true`，随后由车机回连
   `…cafe`，经 `0x5703` 和 mDNS 出画。11 月 2 日另一台「雅」三轮本机均注册成功，仍未观察到车机回连。现有报告缺少该车的识别结果和
   车机读取手机侧 SDP 的记录，无法判断它用到了哪项 EIR 或 SDP 证据，也无法确认车机缓存或 denylist 的影响。
-  [实车记录](CARWITH-ENTRY-FINDINGS.md)
+  [实车记录](../history/CARWITH-ENTRY-FINDINGS.md)
 - 用户终止连接时，两条本机记录随监听一起撤销。`disableBluetooth` 属于 SETUP 之后让车机关闭其蓝牙的可选命令。直接熄火后
   车机可能保持蓝牙关闭，该设置默认关闭。
 
 同一台车机的下一次对照，从扫描前开始抓 Android 蓝牙 HCI 日志，同时记下配对状态、车机是否显示无线入口、点选时刻及是否发起
-RFCOMM。拿成功轮（如可取得的真 iPhone 车机侧记录）和失败轮比较。[蓝牙抓包说明](DIAGNOSTICS.md#bluetooth-capture-analysis-btsnoop)
+RFCOMM。拿成功轮（如可取得的真 iPhone 车机侧记录）和失败轮比较。[蓝牙抓包说明](../architecture/DIAGNOSTICS.md#bluetooth-capture-analysis-btsnoop)
 
 1. 按时间找本机 Write EIR 是否出现 `2d8d2466…` 和 `…cafe`。`0xFC94` 是这条 Classic EIR 命令里可观察的 UUID，BLE 广播需另有观测。
 2. 核对 `对端查本机` 的 SDP 查询模式、是否续传完、回复中的服务类、PnP 厂商及来源。手机侧抓包记录命令和本机发出的回复，
@@ -88,7 +88,7 @@ RFCOMM。拿成功轮（如可取得的真 iPhone 车机侧记录）和失败轮
 
 ## 断开后约 20 秒崩溃：机制、候选与验收
 
-2026-11-06 用户转述的另一边分析，与 [设备证据](CARWITH-ENTRY-FINDINGS.md) 中 11 月 3 日的原厂库静态分析和
+2026-11-06 用户转述的另一边分析，与 [设备证据](../history/CARWITH-ENTRY-FINDINGS.md) 中 11 月 3 日的原厂库静态分析和
 13 份历史 tombstone 摘要一致。以下沿用这些已有证据；本次只核对记录和发送端源码，没有新增原始 tombstone 复核或设备实验。
 
 | 结论层次 | 目前证据与边界 |
@@ -192,7 +192,7 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 
 每台至少记录：测试日期/时区、手机型号、HyperOS、CarWith、小米 CarLife、接收端与固件、APK SHA-256、
 车型预设（自动/手动）、操作步骤、各阶段结果、画面/声音/触摸用户确认、断开后观察秒数、重连结果和证据等级。
-结果追加到 [设备证据](CARWITH-ENTRY-FINDINGS.md)，失败同样记录；不得把 iPhone 参考样本或本机写出计数填成 MCarPlay 实车通过。
+结果追加到 [设备证据](../history/CARWITH-ENTRY-FINDINGS.md)，失败同样记录；不得把 iPhone 参考样本或本机写出计数填成 MCarPlay 实车通过。
 
 ## 本轮验证记录
 
@@ -208,7 +208,7 @@ A8-07 / A8-08 / A8-09 的断开稳定性记录补充以下判据：
 定向 49 项包含在完整 standard 测试中，不与 848 相加。Python/Node 工具未修改，本轮未重复运行其测试。
 上述报告对照这一轮的运行时代码只改了诊断注释，连接、配对、媒体与停止行为保持现状，当时未安装到设备。
 实车、系统 NSD/蓝牙、硬件 MFi 与断开后原厂稳定性未由上述离线回归验证；有线未实测。
-同日随后另做的手机端 SDP 生命周期修改与 HyperOS AVD 检查见 [手机兼容记录](HYPEROS-PHONE-COMPATIBILITY.md)，
+同日随后另做的手机端 SDP 生命周期修改与 HyperOS AVD 检查见 [手机兼容记录](../architecture/HYPEROS-PHONE-COMPATIBILITY.md)，
 其最新门禁为 standard 859 项、remote bridge 24 项；不能与本节的历史次数累加。
 
 同日随后补充的崩溃机制、既有对照项和单变量验收仅修改本文、设备证据与实施计划。

@@ -5,7 +5,7 @@
 
 - 规则引擎（`diagnose.py`、`rules.py`）复用 `tools/analyze_diagnostics.py` 解析连接时间线，再检查错误码、阶段、
   源帧/发送计数、导出时权限与组件、系统退出记录、未捕获异常和运行日志中的已知特征（ENONET、屏幕数据口关闭、熄屏断流等）。
-  错误码含义与 `app/.../diagnostics/ConnectionTimeline.kt`、`docs/DIAGNOSTICS.md` 保持一致，新增代码时同步 `rules.py`。
+  错误码含义与 `app/.../diagnostics/ConnectionTimeline.kt`、`docs/architecture/DIAGNOSTICS.md` 保持一致，新增代码时同步 `rules.py`。
 - AI（`ai.py`）是可选项，任何 OpenAI 兼容的 `/chat/completions` 接口都可以（DeepSeek、通义千问、Kimi、OpenAI 等）。
   只发送规则结论和挑选过的日志片段（约 14KB 以内），发送前再做一次脱敏（`redact.py`）。AI 失败时仍回复规则结论。
 - 日志只在内存中处理，不落盘。服务端日志只记录事件类型、大小和条数，不记录内容。

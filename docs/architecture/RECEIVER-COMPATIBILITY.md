@@ -4,12 +4,12 @@
 
 项目长期目标是建立基于能力识别、有界探测、回退和本地记忆的自适应兼容体系。本文的
 `ReceiverCompatibility.Policy` 与策略矩阵是当前可工作的迁移起点和兜底，不是最终架构；
-目标结构见 [README「愿景与架构」](../README.zh-CN.md#愿景与架构) 和
+目标结构见 [README「愿景与架构」](../../README.zh-CN.md#愿景与架构) 和
 [Issue #164](https://github.com/wangxso/mcarplay/issues/164)。在统一解析器落地前，任何
 接收端例外仍只能在本文件的策略层登记，禁止散落到 Activity、Service 或媒体协议循环。
 
 艾瑞泽 8 的固件/协议报告适用性、88 阶段检查点、合成回归与合并前实车矩阵见
-[艾瑞泽 8 协议回归](ARRIZO8-PROTOCOL-REGRESSION.md)。本轮不扩大 CHERY 策略范围，不新增实车通过结论。
+[艾瑞泽 8 协议回归](../protocol/ARRIZO8-PROTOCOL-REGRESSION.md)。本轮不扩大 CHERY 策略范围，不新增实车通过结论。
 手机端在不同 Android / HyperOS 环境下的 SDP 生命周期、恢复回归和 AVD 检查见
 [HyperOS 手机兼容记录](HYPEROS-PHONE-COMPATIBILITY.md)；本地公告恢复不等于车机已识别或媒体已连通。
 

@@ -1,6 +1,6 @@
 # 导航语音与音乐混音（ducking）
 
-更新：2026-10-30。本文记录导航提示与音乐同时出现时的根因、方案选择和实现方式。**实机证据目前只有一台 WinPlay 1.2.5 台架**（小米 17 Pro Max，2026-10-30，见 `docs/CARWITH-ENTRY-FINDINGS.md` 同日一节）：提示期间音乐压低 -15dB、结束后恢复，用户听感确认可用。DiPlay、MacPlay 和真实车机尚未验证，不代表它们已经可用。
+更新：2026-10-30。本文记录导航提示与音乐同时出现时的根因、方案选择和实现方式。**实机证据目前只有一台 WinPlay 1.2.5 台架**（小米 17 Pro Max，2026-10-30，见 `docs/history/CARWITH-ENTRY-FINDINGS.md` 同日一节）：提示期间音乐压低 -15dB、结束后恢复，用户听感确认可用。DiPlay、MacPlay 和真实车机尚未验证，不代表它们已经可用。
 
 ## 现有链路
 
@@ -15,7 +15,7 @@ flowchart LR
     S --> R[唯一一条已协商的 AirPlay 音频流<br/>t102/media 或 t100 PCM 档]
 ```
 
-- CarWith 把音乐、导航 TTS 和语音提示分三个端口发出（2026-10-27 WinPlay 1.2.5 日志：TTS `16000Hz 1ch 16bit`，与音乐分走 9240/9241，见 `docs/CARWITH-ENTRY-FINDINGS.md`）。
+- CarWith 把音乐、导航 TTS 和语音提示分三个端口发出（2026-10-27 WinPlay 1.2.5 日志：TTS `16000Hz 1ch 16bit`，与音乐分走 9240/9241，见 `docs/history/CARWITH-ENTRY-FINDINGS.md`）。
 - `SessionController` 只为会话协商**一条**音频流（按 `AudioProfile` 候选依次 SETUP：AAC-LC 优先，失败依次退到 PCM 档），所有 CarWith 音频都经 `CarLifeAudioBridge` 送进这一条流的 `AudioSender`。
 
 ## 根因
@@ -85,10 +85,10 @@ flowchart LR
 ## 尚未验证
 
 - DiPlay、MacPlay 和真实车机上的听感；WinPlay 1.2.5 只验证了默认 -15dB，设置项的其他取值和会话中调整未实机验证。
-- 混音与 PR #17 的发送端断流补静音（`ExternalAudioPacer`：CarWith 停顿时补静音，让 RTP 时间线跟随墙钟）合并后的组合尚未一起上台架；两者分别在 WinPlay 1.2.5 上验收过（见 `docs/CARWITH-ENTRY-FINDINGS.md` 2026-10-30 两节）。
+- 混音与 PR #17 的发送端断流补静音（`ExternalAudioPacer`：CarWith 停顿时补静音，让 RTP 时间线跟随墙钟）合并后的组合尚未一起上台架；两者分别在 WinPlay 1.2.5 上验收过（见 `docs/history/CARWITH-ENTRY-FINDINGS.md` 2026-10-30 两节）。
 - CarWith 送 MEDIA/TTS 的实际节奏：若 TTS 远快于实时一次性送完，提示会在缓存里等待音乐节拍；若 MEDIA 分块间隔超过 `mediaIdleMs`，提示可能在音乐分块之间单独插出。需要用实机日志确认后再调参数。
 - CarWith 在导航时是否自己暂停音乐（发 MEDIA_PAUSE）：若是，听感会是「音乐暂停→提示→音乐继续」，与本方案无关，需要从日志区分。
-- 9240 是否也带着导航语音：小米的 MEDIA 来自 `RemoteMediaAudioProcessor`，TTS 来自 `NaviAudioManager`（见 `docs/CARWITH-ENTRY-FINDINGS.md` 2026-10-25 一节），没有证据表明二者互斥。若 MEDIA 捕获也包含导航语音，混音后会听到双重或带回声的提示；旧实现在提示期间丢弃音乐，正好掩盖了这种情况。台架上一旦听到，需要改为提示期间把音乐压到更低（如 -40dB）或回到丢弃策略，并记录证据。
+- 9240 是否也带着导航语音：小米的 MEDIA 来自 `RemoteMediaAudioProcessor`，TTS 来自 `NaviAudioManager`（见 `docs/history/CARWITH-ENTRY-FINDINGS.md` 2026-10-25 一节），没有证据表明二者互斥。若 MEDIA 捕获也包含导航语音，混音后会听到双重或带回声的提示；旧实现在提示期间丢弃音乐，正好掩盖了这种情况。台架上一旦听到，需要改为提示期间把音乐压到更低（如 -40dB）或回到丢弃策略，并记录证据。
 - 语音助手（9242）是否也应压低音乐而不是暂停，目前与导航同等处理。
 
 ## 台架验证步骤
@@ -104,4 +104,4 @@ flowchart LR
    - `promptDropped` 和 `clipped` 保持为 0 或很小；
    - 导航期间是否出现 `MEDIA 音频停止 0x30003`（CarWith 自行暂停音乐）。
    - 不放音乐、只开导航时，9240 是否仍有 MEDIA PCM 到达（`MEDIA 音频初始化` 或 `MEDIA PCM … → …` 行），提示是否有回声或重音（排查 9240 是否也带导航语音）。
-6. 把手机型号、HyperOS、CarWith、小米 CarLife 版本、接收端及版本、上述听感和日志摘要按日期写入 `docs/CARWITH-ENTRY-FINDINGS.md`。
+6. 把手机型号、HyperOS、CarWith、小米 CarLife 版本、接收端及版本、上述听感和日志摘要按日期写入 `docs/history/CARWITH-ENTRY-FINDINGS.md`。

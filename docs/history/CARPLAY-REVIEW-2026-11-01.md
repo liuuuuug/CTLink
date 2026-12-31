@@ -33,7 +33,7 @@ mcarplay 扮演手机侧 controller；Apple 的很多公开系统资料站在车
 
 **1. P0：建立真正的资源仲裁，统一处理 requestUI 和 changeModes**
 
-代码位置：[`AirPlayClient.assertModes`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt)、[`SessionController` 的事件命令分发](../app/src/main/java/com/mcarplay/app/SessionController.kt)。
+代码位置：[`AirPlayClient.assertModes`](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt)、[`SessionController` 的事件命令分发](../../app/src/main/java/com/mcarplay/app/SessionController.kt)。
 
 当前 `assertModes()` 将主屏和主音频都固定归给手机，并将通话、导航和语音 appStates 写成固定值；`changeModes` 和候选 `requestUI` 都直接调用它。这无法正确表达车机正在取回屏幕、借用音频或返还资源。Apple 公开说明：资源管理器位于手机控制端，`changeModes` 表达请求，`modesChanged` 描述仲裁后的状态；两种资源需要分别管理。[官方资源管理说明](https://developer.apple.com/videos/play/wwdc2016/723/)
 

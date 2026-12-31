@@ -1063,7 +1063,7 @@ Pad 已成功覆盖安装最新版。首次测试复现“只补授 Wi-Fi 权限
 
 ## 「TTS/VOICE 提示优先」的修正（2026-10-30，代码核对，无新设备证据）
 
-前文（原生音频接入一节）记录的「TTS/VOICE 已有提示优先选择」，实际实现是 `CarLifeAudioBridge` 在任何 TTS/VOICE PCM 到达后 500ms 内丢弃全部 MEDIA PCM：音乐被切断而非压低，丢掉的音乐样本也不会补回。该行为已改为手机侧混音与音乐 ducking，方案、参数与台架验证步骤见 `docs/AUDIO-DUCKING.md`。本节只是代码层面的更正；新行为尚无任何接收端或车机的听感证据。
+前文（原生音频接入一节）记录的「TTS/VOICE 已有提示优先选择」，实际实现是 `CarLifeAudioBridge` 在任何 TTS/VOICE PCM 到达后 500ms 内丢弃全部 MEDIA PCM：音乐被切断而非压低，丢掉的音乐样本也不会补回。该行为已改为手机侧混音与音乐 ducking，方案、参数与台架验证步骤见 `docs/architecture/AUDIO-DUCKING.md`。本节只是代码层面的更正；新行为尚无任何接收端或车机的听感证据。
 
 ## WinPlay 1.2.5：main 首次导航提示后音乐静音，PR #15 混音版本保持出声（2026-10-30 台架）
 
@@ -1304,8 +1304,8 @@ README 使用对应用户实拍的 **AI 辅助脱敏裁图**。处理时移除�
 
 | README 脱敏图 | 来源 | SHA-256 |
 | --- | --- | --- |
-| `docs/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png` | `chery-display-1237.jpg` 的中控屏裁图与地点脱敏 | `a7a18377e21a52d595c26305225414dbb0fc45903d794b979b6a0f9ef22f2241` |
-| `docs/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png` | `chery-display-1305.jpg` 的中控屏裁图与地点脱敏 | `389cb44278c062729623343aa1190f330403bcbf9fbb1a2ef8ab18a1133ed9c0` |
+| `docs/assets/screenshots/chery-arrizo8-2026-10-31-1237-redacted.png` | `chery-display-1237.jpg` 的中控屏裁图与地点脱敏 | `a7a18377e21a52d595c26305225414dbb0fc45903d794b979b6a0f9ef22f2241` |
+| `docs/assets/screenshots/chery-arrizo8-2026-10-31-1305-redacted.png` | `chery-display-1305.jpg` 的中控屏裁图与地点脱敏 | `389cb44278c062729623343aa1190f330403bcbf9fbb1a2ef8ab18a1133ed9c0` |
 
 本轮收集到的环境汇总如下，型号/版本来自此前 ADB、支持报告、iAP2 自报及用户车型确认：
 
@@ -2320,7 +2320,7 @@ mcarplay 反复得到 `7240 ECONNREFUSED`。根因不在 mcarplay 的 TCP 或协
 `43,821` 帧、`729 MB`、观察约 `4,361` 秒；没有据此声明接收端长时间动态画面、音频、触控或真车兼容通过。
 
 Frida/root 仅为 bench 手段，不是产品修复或无 root 方案；它不是完整的 OS1 移植。完整原因、最小 hook、启动顺序和
-验证命令见 [CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md](CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md)。
+验证命令见 [CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md](../protocol/CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md)。
 
 ## 正常小米：CarWith 入口已请求但七口未出现（2026-11-06 复核 2026-11-04 报告）
 
@@ -2336,7 +2336,7 @@ Pixel 5 的 AOSP 私有窗口崩溃，也不能仅归因于后台启动限制。
 
 同一报告中 16:57:44 曾附着已有的七口（13 ms、`allConnectedOnce=true`），但发送 `0x18001` 后 8 秒无视频帧，
 至 16:59:07 七路全部断开，`frames=0`。这证明七口存在不等于 CarWith 已创建有效的投屏会话。完整分析和下一步
-取证命令见 [CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md](CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md)。
+取证命令见 [CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md](../protocol/CARWITH-PIXEL5-PORT-RECOVERY-2026-11-06.md)。
 
 ## 大众 VW4131：主音频归车机时三档音频 SETUP 全部 400（2026-11-06）
 
@@ -2387,7 +2387,7 @@ Pixel 5 的 AOSP 私有窗口崩溃，也不能仅归因于后台启动限制。
   有线仍为“未实测”，不因包内存在 USB 模块改变结论。
 
 完整的报告指纹、现有覆盖、新增用例、88 阶段实车检查点和 DiPlay/WinPlay/macplay/艾瑞泽 8 合并门槛见
-[艾瑞泽 8 协议回归矩阵](ARRIZO8-PROTOCOL-REGRESSION.md)。新增 9 项测试，定向 49 项通过；完整 standard 848 项、remote 桥 24 项
+[艾瑞泽 8 协议回归矩阵](../protocol/ARRIZO8-PROTOCOL-REGRESSION.md)。新增 9 项测试，定向 49 项通过；完整 standard 848 项、remote 桥 24 项
 通过，均 0 失败/0 跳过，Spotless、standard lint/debug 构建通过。上述离线结果不替代设备证据。
 
 ## 2026-11-06：HyperOS 手机端 SDP 生命周期与 AVD 检查（无新增实车验收）
@@ -2409,7 +2409,7 @@ Spotless、standard lint/debug 构建通过。
 - HyperOS 1 / Android 13 API 33 / `V816.0.4.0.TGACNXM`：追加观察 150 s 后仍处开机动画，zygote 重启、package 服务不存在，
   未达到安装运行 APK 的条件，不能据此判定真实 HyperOS 1 手机兼容性。
 
-APK 指纹、完整矩阵、截图/日志的证据边界及同车换手机步骤见 [HyperOS 手机兼容记录](HYPEROS-PHONE-COMPATIBILITY.md)。
+APK 指纹、完整矩阵、截图/日志的证据边界及同车换手机步骤见 [HyperOS 手机兼容记录](../architecture/HYPEROS-PHONE-COMPATIBILITY.md)。
 没有操作当前连接的真实手机、车机或接收端，没有新增车机发现、iAP2 回连、媒体、触控或断开后原厂稳定性验收。
 
 ## 2026-11-06 帕萨特 2025 车机持有主屏时仍持续发送视频（通用修复）

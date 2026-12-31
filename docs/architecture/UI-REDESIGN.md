@@ -169,7 +169,7 @@
 - 车机桌面改动会影响真车观感与触控，合并前需要按项目要求在 DiPlay、WinPlay、macplay、奇瑞艾瑞泽 8 上回归；没有记录的真车证据，不在文档里写「已支持」。
 - 每个 PR 跑完整检查：`spotlessCheck`、标准版单元测试、`lintStandardDebug`、`assembleStandardDebug`、remote 桥接测试；纯逻辑（状态到界面模型的映射）补单元测试。
 - 手机端改动在模拟器上截图验证（空闲、等待、失败、已连接、横屏、200% 字体、英文）；PR 附截图。
-- README 中若有对界面的描述同步更新，`README.md` 与 `README.zh-CN.md` 保持等价；`docs/screenshots/` 里的是真车证据图，不随界面改版替换。
+- README 中若有对界面的描述同步更新，`README.md` 与 `README.zh-CN.md` 保持等价；`docs/assets/screenshots/` 里的是真车证据图，不随界面改版替换。
 - 新增诊断字段继续走 `DiagnosticRedactor`；本次不计划新增字段。
 
 ## 8. 待确认的问题
@@ -262,7 +262,7 @@
 
 - README 中英文新增「界面」一节，并把「首页」的操作指引改为对应标签（设置 / 诊断 / 连接准备清单）；
   `IMPLEMENTATION_PLAN.md` 增加 11 月 5 日条目。
-- 截图在 `docs/screenshots/ui-*.png`：Android 模拟器（HyperOS_3 AVD，1080×2400）上的连接 / 设置 / 诊断 / 车机显示页，浅色与深色各一组。
+- 截图在 `docs/assets/screenshots/ui-*.png`：Android 模拟器（HyperOS_3 AVD，1080×2400）上的连接 / 设置 / 诊断 / 车机显示页，浅色与深色各一组。
   模拟器截图只说明界面，不说明任何车型或接收端的兼容性。
 - 仍待做：四台接收端的真车回归；诊断页「Shell 全局状态」卡仍保留虚拟屏残留清理（给旧版本残留用，仅 Shizuku 可用）。
 

@@ -18,14 +18,14 @@
 
 实现位置：
 
-- [公告生命周期](../app/src/main/java/com/mcarplay/app/bt/PhoneSdpListener.kt)
-- [RFCOMM 服务与恢复](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt)
-- [系统广播](../app/src/main/java/com/mcarplay/app/bt/BluetoothStateMonitor.kt)、[客户端转交](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt)
-- [会话接线](../app/src/main/java/com/mcarplay/app/SessionController.kt)
+- [公告生命周期](../../app/src/main/java/com/mcarplay/app/bt/PhoneSdpListener.kt)
+- [RFCOMM 服务与恢复](../../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt)
+- [系统广播](../../app/src/main/java/com/mcarplay/app/bt/BluetoothStateMonitor.kt)、[客户端转交](../../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt)
+- [会话接线](../../app/src/main/java/com/mcarplay/app/SessionController.kt)
 
 ## 自动回归
 
-新增 [PhoneSdpListenerTest](../app/src/test/java/com/mcarplay/app/bt/PhoneSdpListenerTest.kt) 11 项，运行实际生产生命周期与两项 SDP 资源容器：
+新增 [PhoneSdpListenerTest](../../app/src/test/java/com/mcarplay/app/bt/PhoneSdpListenerTest.kt) 11 项，运行实际生产生命周期与两项 SDP 资源容器：
 
 - 重复/并发启动只注册一组；任一监听失效后两项都关闭；已停止的句柄只关闭一次。
 - 旧监听的迟到失败不能撤销新公告；用户停止、新轮次和再次关闭蓝牙均使旧恢复令牌失效。
@@ -90,6 +90,6 @@ HyperOS 4 同时暴露主屏与副屏，截屏不带 display id 会给出“结�
 2. 车机设备列表点选手机后 `incomingAccepted` 增长，完成 iAP2 并交付热点凭据。
 3. Wi-Fi/ctrl 邀请、AirPlay 配对/SETUP/RECORD、画面/声音/触控逐层验收。
 4. 蓝牙重开、锁屏/后台、手动停止、重连分别记录；停止后不会被旧任务重新发布。
-5. 艾瑞泽 8 断开后独立观察至少 60 秒并检查原厂 PID/重启/tombstone，按 [协议回归矩阵](ARRIZO8-PROTOCOL-REGRESSION.md) 判定。
+5. 艾瑞泽 8 断开后独立观察至少 60 秒并检查原厂 PID/重启/tombstone，按 [协议回归矩阵](../protocol/ARRIZO8-PROTOCOL-REGRESSION.md) 判定。
 
 模拟器结果不能直接升级为 HyperOS 全版本或某个手机型号已适配。连接行为变更合并前仍需 DiPlay、WinPlay、macplay 和艾瑞泽 8 的设备回归。

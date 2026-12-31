@@ -22,11 +22,11 @@
 
 按承载、会话 ID 和端口查消息，请看 [iAP2 消息与端点速查](#34-iap2-消息与端点速查)。
 
-1. **优先验证 iAP2 小窗口差异。** `accessoryd` 在窗口检查开启时按对端协商窗口限流。mcarplay 在部分纯 SYN 应答路径按本地 `127` 计窗，现有测试明确覆盖这一行为。先用对端窗口 `2/4` 验证突发及 ACK 后排空，再看已有车型是否有时序回归。[窗口实现](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L621) · [现有回归](../app/src/test/java/com/mcarplay/app/iap2/Iap2LinkEngineTest.kt#L749)
-2. **收口已有的直连、发现和 attempt 归属。** 完整地址和端口已经能跳过 ctrl 邀请等待。把这条快路径、ctrl 辅助和 Bonjour 补全放到统一的决策入口，保留迟到 `0x4301` 与旧 attempt 隔离。[现有路径](../app/src/main/java/com/mcarplay/app/SessionController.kt#L3974)
-3. **把认证能力、认证要求和结果分别记录。** `supportsMutualAuth`、AirPlay features、iAP2 认证阶段与 AirPlay 配对结果各自提供信息。只在有可靠证据表明车机强制某种认证而本端无法满足时，才定义为不支持。[认证能力位](../app/src/main/java/com/mcarplay/app/net/AirPlayFeatures.kt#L13)
+1. **优先验证 iAP2 小窗口差异。** `accessoryd` 在窗口检查开启时按对端协商窗口限流。mcarplay 在部分纯 SYN 应答路径按本地 `127` 计窗，现有测试明确覆盖这一行为。先用对端窗口 `2/4` 验证突发及 ACK 后排空，再看已有车型是否有时序回归。[窗口实现](../../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L621) · [现有回归](../../app/src/test/java/com/mcarplay/app/iap2/Iap2LinkEngineTest.kt#L749)
+2. **收口已有的直连、发现和 attempt 归属。** 完整地址和端口已经能跳过 ctrl 邀请等待。把这条快路径、ctrl 辅助和 Bonjour 补全放到统一的决策入口，保留迟到 `0x4301` 与旧 attempt 隔离。[现有路径](../../app/src/main/java/com/mcarplay/app/SessionController.kt#L3974)
+3. **把认证能力、认证要求和结果分别记录。** `supportsMutualAuth`、AirPlay features、iAP2 认证阶段与 AirPlay 配对结果各自提供信息。只在有可靠证据表明车机强制某种认证而本端无法满足时，才定义为不支持。[认证能力位](../../app/src/main/java/com/mcarplay/app/net/AirPlayFeatures.kt#L13)
 
-RFCOMM 主路径已有 CSM 分段，剩余差异集中在部分虚拟链路发送入口。APTransport 的 `180 s` 来自重复停滞通知间隔，项目应继续按自身 UDP、RTSP 和媒体心跳的证据定位问题。[主路径分段](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1154) · [虚拟链路发送](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L558) · [UDP 心跳](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L583)
+RFCOMM 主路径已有 CSM 分段，剩余差异集中在部分虚拟链路发送入口。APTransport 的 `180 s` 来自重复停滞通知间隔，项目应继续按自身 UDP、RTSP 和媒体心跳的证据定位问题。[主路径分段](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1154) · [虚拟链路发送](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L558) · [UDP 心跳](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L583)
 
 ---
 
@@ -391,7 +391,7 @@ supportsThemeAssets
 | `7` | 主题资产组。`0` 资产 ID、`1` 资产版本 (`u32`) |
 | `8` | 支持 mutual auth 的布尔值 |
 
-在使用 `0x4300/0x4301` 的路径中，手机可先用 `0x4300` 通告可用能力，再收到对端的 `0x4301`。旧式路径可请求 `0x5702`，由车机通过 `0x5703` 提供 Wi-Fi 凭据。`carkitd` 把收到的会话属性组装成 `CARSessionRequestHost`。无线地址缺失时，实际能否进入连接仍取决于后续入口与地址发现。[mcarplay 的 0x4301 解析](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1428)
+在使用 `0x4300/0x4301` 的路径中，手机可先用 `0x4300` 通告可用能力，再收到对端的 `0x4301`。旧式路径可请求 `0x5702`，由车机通过 `0x5703` 提供 Wi-Fi 凭据。`carkitd` 把收到的会话属性组装成 `CARSessionRequestHost`。无线地址缺失时，实际能否进入连接仍取决于后续入口与地址发现。[mcarplay 的 0x4301 解析](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1428)
 
 #### 步骤 5：保存 Wi-Fi 并建立连接
 
@@ -476,11 +476,11 @@ iPhone 侧的重连不是“每次从零开始”，而是使用保存的车辆�
 | USB iAP | 根据当前 USB 角色和接口描述符选择 iAP 的 Bulk IN/OUT | iAP2 控制及协商会话数据。USB NCM 是另一网络接口，为有线 AirPlay 提供 IP 承载 |
 | BLE CarPlay | GATT 服务 `FC94`，读取特征 `F20BFCDB-B5B1-484F-AFBA-29DDE86C972E` 获得 PSM，再打开 L2CAP 通道 | `carkitd` 此路径使用 CarPlay 属性列表消息。识别、可用性、StartSession 在该分支的消息标识为 `1`、`2`、`3` |
 
-BLE 的 `93200A65-FDCF-472C-B1A8-8DB8A48DE8EA` 来自 launchd 的连接事件匹配，`FC94` 和 PSM 特征 UUID 来自 `CARBluetoothCarPlayService` 实际传给 CoreBluetooth 的常量。GATT 在此用于发现与读取 PSM，消息走随后建立的 L2CAP 通道。USB 的接口号、Bulk 地址和角色切换要以设备枚举为准。当前 mcarplay 的接入基线是经典蓝牙 RFCOMM。[手机 SDP](../app/src/main/java/com/mcarplay/app/bt/PhoneSdpRecords.kt#L16) · [车机 SDP](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt#L85) · [能力记录处理](../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt#L263)
+BLE 的 `93200A65-FDCF-472C-B1A8-8DB8A48DE8EA` 来自 launchd 的连接事件匹配，`FC94` 和 PSM 特征 UUID 来自 `CARBluetoothCarPlayService` 实际传给 CoreBluetooth 的常量。GATT 在此用于发现与读取 PSM，消息走随后建立的 L2CAP 通道。USB 的接口号、Bulk 地址和角色切换要以设备枚举为准。当前 mcarplay 的接入基线是经典蓝牙 RFCOMM。[手机 SDP](../../app/src/main/java/com/mcarplay/app/bt/PhoneSdpRecords.kt#L16) · [车机 SDP](../../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothClient.kt#L85) · [能力记录处理](../../app/src/main/java/com/mcarplay/app/bt/Iap2BluetoothServer.kt#L263)
 
 #### iAP2 Link 层和逻辑会话
 
-在 mcarplay 支持的 Link 格式中，`FF 55 02 00 EE 10` 是 Detect marker。实际 SYN 和 SYN+ACK 也是 `FF 5A` Link 帧，靠 flags 区分。包头的 `sessionId` 是 1 字节，位于从 0 开始的偏移 `7`。SYN 的会话表使用三元组 `(sessionId, sessionType, version)`。先依据当前链路的会话表找到 Control Session，再从其载荷中重组 `40 40` 开头的 CSM 帧，读取 16 位消息 ID。[Link 解析与协商](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L33) · [CSM 编解码](../app/src/main/java/com/mcarplay/app/iap2/Iap2Csm.kt#L28)
+在 mcarplay 支持的 Link 格式中，`FF 55 02 00 EE 10` 是 Detect marker。实际 SYN 和 SYN+ACK 也是 `FF 5A` Link 帧，靠 flags 区分。包头的 `sessionId` 是 1 字节，位于从 0 开始的偏移 `7`。SYN 的会话表使用三元组 `(sessionId, sessionType, version)`。先依据当前链路的会话表找到 Control Session，再从其载荷中重组 `40 40` 开头的 CSM 帧，读取 16 位消息 ID。[Link 解析与协商](../../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L33) · [CSM 编解码](../../app/src/main/java/com/mcarplay/app/iap2/Iap2Csm.kt#L28)
 
 | 逻辑会话 | `sessionType` | 负载 | mcarplay 当前行为 |
 | --- | --- | --- | --- |
@@ -488,7 +488,7 @@ BLE 的 `93200A65-FDCF-472C-B1A8-8DB8A48DE8EA` 来自 launchd 的连接事件匹
 | File Transfer Session | `1` | 各功能的文件传输数据报。固件使用专门的传输处理器 | 默认提案声明 ID `12`。当前 Link 收包分发没有通用文件数据处理器 |
 | External Accessory（EA）Session | `2` | 应用或附件协议字节。在复核的固件数据接收分支中，负载先带 2 字节大端 EA 应用会话号，再跟数据 | 默认提案声明 ID `11`。当前 Link 的 EA 入向分支仍匹配该 ID，并要求安装 `onEaData` 回调 |
 
-`sessionType=0` 表示控制会话的类型。mcarplay 的 SYN、SYN+ACK 和裸 ACK 使用帧头 `sessionId=0`，属于链路控制。`0x4301` 是 CSM 消息号，`130` 是 AirPlay 的 stream type，`eventPort` 是 TCP 端口。EA 还有自己的应用会话号。解析时需要分别取这几个字段。[当前会话分发](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L558) · [本地会话提案及 ACK](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L778)
+`sessionType=0` 表示控制会话的类型。mcarplay 的 SYN、SYN+ACK 和裸 ACK 使用帧头 `sessionId=0`，属于链路控制。`0x4301` 是 CSM 消息号，`130` 是 AirPlay 的 stream type，`eventPort` 是 TCP 端口。EA 还有自己的应用会话号。解析时需要分别取这几个字段。[当前会话分发](../../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L558) · [本地会话提案及 ACK](../../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L778)
 
 #### iAP2 控制消息方向
 
@@ -504,7 +504,7 @@ BLE 的 `93200A65-FDCF-472C-B1A8-8DB8A48DE8EA` 来自 launchd 的连接事件匹
 | EA 会话管理 | `0xEA00` 开、`0xEA01` 关、`0xEA03` 状态 | 项目中的开关为手机→车机，状态为车机→手机 | CSM 管理 EA 会话，实际 EA 负载由 Link 会话表里类型为 `2` 的会话承载 |
 | iAP2 HID | `0x6800 StartHID`、`0x6802 AccessoryHIDReport` | 车机→手机 | 车机发送 HID 描述符和报告。mcarplay 的虚拟链路用它处理部分车机的方向盘媒体键和旋钮 |
 
-接收端实际使用哪些消息，以本轮识别声明、完整会话日志和应用响应为准。对于稀疏声明，mcarplay 还会参考已有接收端策略。`0x5703` 和 `0x4301` 的字段布局各自独立。Link ACK 只确认链路水位，收到 `0x5702` 的 ACK 后仍需等实际配置或其他端点事件。[消息定义](../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt#L23) · [`0x5703` 解析](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1388) · [虚拟链路 HID](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L736)
+接收端实际使用哪些消息，以本轮识别声明、完整会话日志和应用响应为准。对于稀疏声明，mcarplay 还会参考已有接收端策略。`0x5703` 和 `0x4301` 的字段布局各自独立。Link ACK 只确认链路水位，收到 `0x5702` 的 ACK 后仍需等实际配置或其他端点事件。[消息定义](../../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt#L23) · [`0x5703` 解析](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1388) · [虚拟链路 HID](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L736)
 
 下面是按当前 Link 格式构造的无参数 `0x5702` 示意。假设本轮 Control Session ID 协商为 `1`，序号和确认号为示例值。
 
@@ -529,13 +529,13 @@ FF 5A 00 10 40 64 63 01 8F   40 40 00 06 57 02   21
 | iAP DataStream | 手机 → 车机发起 TCP | 可选 `SETUP` 的 `streams[type=130].dataPort` | DataStream 封装的 iAP 字节。与 Events 或主控制的收发分工依接收端而定 |
 | Timing 与 UDP 保活 | Timing 可由车机请求手机并等应答。保活由手机发给车机 | 手机初始 `SETUP` 声明本地 `timingPort`。车机响应可另给 `keepAlivePort` | 媒体时钟同步，或单向 UDP 保活 |
 
-[Bonjour 补全](../app/src/main/java/com/mcarplay/app/net/EndpointResolver.kt#L146) · [手机 ctrl 服务](../app/src/main/java/com/mcarplay/app/net/CarPlayCtrlAdvertiser.kt#L16) · [SETUP 端口](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L1398) · [屏幕 TCP](../app/src/main/java/com/mcarplay/app/video/VideoSender.kt#L561) · [音频协商](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L2369)
+[Bonjour 补全](../../app/src/main/java/com/mcarplay/app/net/EndpointResolver.kt#L146) · [手机 ctrl 服务](../../app/src/main/java/com/mcarplay/app/net/CarPlayCtrlAdvertiser.kt#L16) · [SETUP 端口](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L1398) · [屏幕 TCP](../../app/src/main/java/com/mcarplay/app/video/VideoSender.kt#L561) · [音频协商](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L2369)
 
 #### 网络 iAP2 与触控的分流
 
-- **Audi MIB3 等项目记录的事件形态。** 车机从 `eventPort` 已建立的 TCP 连接发送 `iAPSendMessage`，手机把 `params.data` 送入虚拟 iAP2。手机回包经 AirPlay 主控制连接 `POST /command` 的 `iAPSendMessage`。实现也接收这条请求的响应体中出现的 Link 帧。蓝牙 iAP2 和这条虚拟 iAP2 有各自的 Link 协商。[事件分流](../app/src/main/java/com/mcarplay/app/session/EventCommandRouter.kt#L216) · [主控制回包](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L2120)
-- **DiPlay 适配与其他 `type=130` 路径。** 隧道建立时，`VirtualIap2Link` 优先把手机出的 Link 字节写入隧道 TCP。入向既有 Events 的 `iAPSendMessage` 分支，也有独立的隧道 `comm` 数据读取。当前类型 `130` 客户端的 CSM 回调在 `SessionController` 主要记录诊断。各车型的双向路由和触控可用性要以当前连接为准。[虚拟链路出站](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L362) · [隧道接收](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L1769) · [隧道回调](../app/src/main/java/com/mcarplay/app/SessionController.kt#L4663)
-- **触控和按键的两个已实现入口。** AirPlay Events 的 `hidSendReport` 带 `uuid` 与 `hidReport`，按 `/info` 对应的 HID 描述符解释触控或按键。虚拟 iAP2 内的 `0x6802` 则按 CSM 与 `0x6800` 描述符处理。EA 数据仍由应用协议决定含义。画面已经开始但操作无响应时，先确认实际有报告的通道与 `uuid` 或描述符。[Events HID](../app/src/main/java/com/mcarplay/app/session/EventCommandRouter.kt#L59) · [iAP2 HID](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L736)
+- **Audi MIB3 等项目记录的事件形态。** 车机从 `eventPort` 已建立的 TCP 连接发送 `iAPSendMessage`，手机把 `params.data` 送入虚拟 iAP2。手机回包经 AirPlay 主控制连接 `POST /command` 的 `iAPSendMessage`。实现也接收这条请求的响应体中出现的 Link 帧。蓝牙 iAP2 和这条虚拟 iAP2 有各自的 Link 协商。[事件分流](../../app/src/main/java/com/mcarplay/app/session/EventCommandRouter.kt#L216) · [主控制回包](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L2120)
+- **DiPlay 适配与其他 `type=130` 路径。** 隧道建立时，`VirtualIap2Link` 优先把手机出的 Link 字节写入隧道 TCP。入向既有 Events 的 `iAPSendMessage` 分支，也有独立的隧道 `comm` 数据读取。当前类型 `130` 客户端的 CSM 回调在 `SessionController` 主要记录诊断。各车型的双向路由和触控可用性要以当前连接为准。[虚拟链路出站](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L362) · [隧道接收](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt#L1769) · [隧道回调](../../app/src/main/java/com/mcarplay/app/SessionController.kt#L4663)
+- **触控和按键的两个已实现入口。** AirPlay Events 的 `hidSendReport` 带 `uuid` 与 `hidReport`，按 `/info` 对应的 HID 描述符解释触控或按键。虚拟 iAP2 内的 `0x6802` 则按 CSM 与 `0x6800` 描述符处理。EA 数据仍由应用协议决定含义。画面已经开始但操作无响应时，先确认实际有报告的通道与 `uuid` 或描述符。[Events HID](../../app/src/main/java/com/mcarplay/app/session/EventCommandRouter.kt#L59) · [iAP2 HID](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L736)
 
 #### 固件复核落点
 
@@ -627,8 +627,8 @@ ACCNav_DispComp_MaxLaneGuidanceStorageCapacity
 
 #### 代码落点和当前 mcarplay 状态
 
-- mcarplay 已定义 `0x5000`、`0x5200` 和空的 `0x5001` 应答常量，能记录 MIB3 的 Now Playing 订阅。[消息 ID](../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt#L64)
-- 当前 `0x5000` 处理只发送固定的空 `0x5001`，没有真实歌曲字段、封面传输或播放进度状态。[MIB3 空态应答](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L728)
+- mcarplay 已定义 `0x5000`、`0x5200` 和空的 `0x5001` 应答常量，能记录 MIB3 的 Now Playing 订阅。[消息 ID](../../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt#L64)
+- 当前 `0x5000` 处理只发送固定的空 `0x5001`，没有真实歌曲字段、封面传输或播放进度状态。[MIB3 空态应答](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L728)
 - mcarplay 尚未实现 `0x5201`、`0x5202`、`0x5204` 的编码和发送，也没有从导航源读取 maneuver/车道字段。
 - 主屏地图箭头不需要补上述消息；只要 CarWith/CarLife 来源帧里已经有箭头，现有屏幕 TCP 流会原样送达。
 - 原生仪表盘箭头需要单独实现 `NowPlayingState`、`RouteGuidanceState`、File Transfer 发送端和显示组件能力，不应从 H.264 画面反推字段。
@@ -1025,7 +1025,7 @@ Known receiver
 相关文件：
 
 - `app/src/main/java/com/mcarplay/app/session/AttemptScope.kt:42`
-- `docs/ARCHITECTURE-REFACTOR.md`
+- `docs/architecture/ARCHITECTURE-REFACTOR.md`
 
 ### 5.2 当前主要差异
 
@@ -1151,9 +1151,9 @@ plan → readiness gate → start executor → collect evidence → complete/can
 
 ### 优先验证：iAP2 发送窗口与分段边界
 
-`_iAP2LinkCheckNegotiation`（`0x100105d20`）保存对端窗口。`_iAP2LinkDeviceActionNotifyConnection`（`0x1001001f0`–`0x10010020c`）复制到生效结构，`_iAP2LinkSendWindowAvailable`（`0x1000093e4`）在窗口检查开启时据此限流。mcarplay 当前部分 SYN 回显走本端 `127`，因此对端窗口 `2/4` 时可观察首批在途帧、累计 ACK 后排空和已有车型的建连时序。`peer=1` 和已有 MIB3 基线是回归护栏。[mcarplay 计窗](../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L627)
+`_iAP2LinkCheckNegotiation`（`0x100105d20`）保存对端窗口。`_iAP2LinkDeviceActionNotifyConnection`（`0x1001001f0`–`0x10010020c`）复制到生效结构，`_iAP2LinkSendWindowAvailable`（`0x1000093e4`）在窗口检查开启时据此限流。mcarplay 当前部分 SYN 回显走本端 `127`，因此对端窗口 `2/4` 时可观察首批在途帧、累计 ACK 后排空和已有车型的建连时序。`peer=1` 和已有 MIB3 基线是回归护栏。[mcarplay 计窗](../../app/src/main/java/com/mcarplay/app/iap2/Iap2LinkEngine.kt#L627)
 
-Apple 的 `NoRetransmit` 降级分支只在本端使用该模式、对端使用普通配置时改写本地提案。对端的最终窗口仍用于相应的发送检查。当前 RFCOMM 上的 CSM 已按对端报文长度分段。虚拟 iAP2 仍有发送整帧的入口，实际差异取决于协商包长和消息大小。[RFCOMM 分段](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1154) · [虚拟链路](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L558)
+Apple 的 `NoRetransmit` 降级分支只在本端使用该模式、对端使用普通配置时改写本地提案。对端的最终窗口仍用于相应的发送检查。当前 RFCOMM 上的 CSM 已按对端报文长度分段。虚拟 iAP2 仍有发送整帧的入口，实际差异取决于协商包长和消息大小。[RFCOMM 分段](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt#L1154) · [虚拟链路](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt#L558)
 
 ### P0-1：收口 `DiscoveryMode`
 
@@ -1189,7 +1189,7 @@ Apple 的 `NoRetransmit` 降级分支只在本端使用该模式、对端使用�
 
 #### 实现
 
-复用 `ReceiverCompatibility.PairingMode` 和 `ConnectionMilestone`。`0x4301` 顶层 `8` 及 `MFI_SAP`、`UNIFIED_PAIRING_AND_MFI`、`HK_PAIRING_AND_ENCRYPT` 等信息可以作为能力证据。将接收端是否强制某种认证单独建模，默认 `UNKNOWN`。只有可信的接收端策略或经确认的认证结果表明强制要求，且本端缺少受支持的实现时，才诊断为 `MFI_UNSUPPORTED`。单个 feature 位或 HTTP 403 只能提供定位线索。[能力定义](../app/src/main/java/com/mcarplay/app/net/AirPlayFeatures.kt#L13) · [现有里程碑语义](../app/src/main/java/com/mcarplay/app/diagnostics/ConnectionMilestone.kt#L20)
+复用 `ReceiverCompatibility.PairingMode` 和 `ConnectionMilestone`。`0x4301` 顶层 `8` 及 `MFI_SAP`、`UNIFIED_PAIRING_AND_MFI`、`HK_PAIRING_AND_ENCRYPT` 等信息可以作为能力证据。将接收端是否强制某种认证单独建模，默认 `UNKNOWN`。只有可信的接收端策略或经确认的认证结果表明强制要求，且本端缺少受支持的实现时，才诊断为 `MFI_UNSUPPORTED`。单个 feature 位或 HTTP 403 只能提供定位线索。[能力定义](../../app/src/main/java/com/mcarplay/app/net/AirPlayFeatures.kt#L13) · [现有里程碑语义](../../app/src/main/java/com/mcarplay/app/diagnostics/ConnectionMilestone.kt#L20)
 
 #### 验收
 
@@ -1422,7 +1422,7 @@ iPhone 的 carkitd 和 APTransport 是两个独立系统组件，各自有 XPC�
 
 ### 11.2 不建议把 MFi mutual auth 当作“可以模拟”
 
-当前 `IAP2_AUTHENTICATED` 里程碑记录的是 `0xAA05` 已发送，`AUTH_SETUP` 里程碑记录的是该请求收到 HTTP 200。完整身份验证需要对应的合法信任材料和实际验证结果。车机经确认强制 mutual auth 时，普通 Android 构建应将缺失的能力明确报告给用户。[现有里程碑](../app/src/main/java/com/mcarplay/app/diagnostics/ConnectionMilestone.kt#L20)
+当前 `IAP2_AUTHENTICATED` 里程碑记录的是 `0xAA05` 已发送，`AUTH_SETUP` 里程碑记录的是该请求收到 HTTP 200。完整身份验证需要对应的合法信任材料和实际验证结果。车机经确认强制 mutual auth 时，普通 Android 构建应将缺失的能力明确报告给用户。[现有里程碑](../../app/src/main/java/com/mcarplay/app/diagnostics/ConnectionMilestone.kt#L20)
 
 ### 11.3 不建议优先做 BLE L2CAP
 
@@ -1472,9 +1472,9 @@ iPhone 的 carkitd 和 APTransport 是两个独立系统组件，各自有 XPC�
   当前 attempt 生命周期。
 - `app/src/main/java/com/mcarplay/app/diagnostics/ConnectionMilestone.kt:11`
   阶段里程碑。
-- `docs/ARCHITECTURE-REFACTOR.md`
+- `docs/architecture/ARCHITECTURE-REFACTOR.md`
   `SessionController` 分层重构计划。
-- `docs/RECEIVER-COMPATIBILITY.md`
+- `docs/architecture/RECEIVER-COMPATIBILITY.md`
   接收端兼容策略和证据边界。
 
 ### iPhone 固件

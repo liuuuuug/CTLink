@@ -52,7 +52,7 @@ SHA-256 为 `a20bd237534d82df08d561974365dc7da66e36899d3e64cc1b137cac0b084605`�
 - 正式 CarPlay 路径在 AirPlay `RECORD` 后才启动 CarWith 源。
   用户先前两份报告停在蓝牙阶段，没有 `self_test`、公开入口请求、七路连接、
   鉴权或视频初始化记录，因此那些报告不能定位本次所称的独立出流故障。
-- [2026-10-28 的设备记录](CARWITH-ENTRY-FINDINGS.md)已包含同一 CarWith 版本在
+- [2026-10-28 的设备记录](../history/CARWITH-ENTRY-FINDINGS.md)已包含同一 CarWith 版本在
   小米 14 / Android 16 / HyperOS OS3.0.307、CarLife 8.8.5 / 274 上的自检：
   七路与 AES 正常、`VIDEO_INIT_DONE 1280×720@30`，18 秒收到 180 帧。
   这是另一组环境的源端证据，不代表当前 Android 13 / CarLife 8.6.8 或该车机已验证。

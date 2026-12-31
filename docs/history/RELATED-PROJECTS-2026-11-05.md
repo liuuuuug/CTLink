@@ -29,17 +29,17 @@ GPL-3.0，只能参考其中的行为观察和设计思路，不复制代码、�
 下面几项在外部项目里是专门修过的问题，mcarplay 已经处理，不重复列为待办：
 
 - **重连首帧必须是 IDR，并带 SPS/PPS。** CarPToCarL 在 ID7 上 8 次重连都以 P 帧开头，0.2 秒内就被车机断开。mcarplay 的
-  [`VideoSender`](../app/src/main/java/com/mcarplay/app/video/VideoSender.kt) 会等 CarWith 的 IDR，并在主屏拿回后重发
+  [`VideoSender`](../../app/src/main/java/com/mcarplay/app/video/VideoSender.kt) 会等 CarWith 的 IDR，并在主屏拿回后重发
   VideoConfig、内联 SPS/PPS。
-- **推流中晚到的 `0x4301`。** [`SessionController.kt:2521`](../app/src/main/java/com/mcarplay/app/SessionController.kt:2521)
+- **推流中晚到的 `0x4301`。** [`SessionController.kt:2521`](../../app/src/main/java/com/mcarplay/app/SessionController.kt:2521)
   会忽略冗余端点，不打断现有会话。
 - **CarLife 前台请求。** `HU_GO_TO_FOREGROUND`（`0x18025`）由
-  [`CarLifeCommandRouter`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeCommandRouter.kt) 应答。
-- **车机发来的 `requestUI` 和 `changeModes`。** 两者由 [`ModeArbiter`](../app/src/main/java/com/mcarplay/app/airplay/ModeArbiter.kt)
+  [`CarLifeCommandRouter`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeCommandRouter.kt) 应答。
+- **车机发来的 `requestUI` 和 `changeModes`。** 两者由 [`ModeArbiter`](../../app/src/main/java/com/mcarplay/app/airplay/ModeArbiter.kt)
   统一仲裁。
-- **车机要关键帧时向 CarWith 发 RESET。** [`CarLifeSession.requestKeyFrame`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeSession.kt:196)
+- **车机要关键帧时向 CarWith 发 RESET。** [`CarLifeSession.requestKeyFrame`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeSession.kt:196)
   在推流状态下发 `VIDEO_ENCODER_RESET`（`0x1800B`）。
-- **音频 SETUP 字段。** [`AirPlayClient.kt:2108`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt:2108) 起的
+- **音频 SETUP 字段。** [`AirPlayClient.kt:2108`](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt:2108) 起的
   请求体带 `type`、`streamConnectionID`、`audioFormat`、`audioType`、`audioLatencyMs`、`input=false`、
   `supportsRTPPacketRedundancy=false`、`supportsHighAccuracyTimestamps` 和 `spf`。CarPToCarL 在 ID7 上音频 SETUP 三档全部
   返回 400；mcarplay 收到的两份 VW4131 用户报告（2026-11-04）里音频 SETUP 是成功的（证据记在尚未合入 main 的 `3561308`）。字段差异可能是原因之一，但没有对照实验，未确认。
@@ -50,8 +50,8 @@ GPL-3.0，只能参考其中的行为观察和设计思路，不复制代码、�
 
 ### 1. 断开时发送 `0xEA01` StopEASession
 
-**改动前：** [`Iap2SenderSession.kt:297`](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt:297) 起，MFi 认证后
-为每个 EA 协议发 `0xEA00`。[`Iap2MessageIds.kt:69`](../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt:69) 定义了
+**改动前：** [`Iap2SenderSession.kt:297`](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt:297) 起，MFi 认证后
+为每个 EA 协议发 `0xEA00`。[`Iap2MessageIds.kt:69`](../../app/src/main/java/com/mcarplay/app/iap2/Iap2MessageIds.kt:69) 定义了
 `EA_CLOSE_SESSION = 0xEA01`，但全仓库没有任何地方发送它。mcarplay 也不发 `0xEA04` 数据帧。
 
 **外部依据：** CarPToCarL `docs/changes-20261104.md` 记录奥迪 MIB3 固件的 `mediaDisconnectTimeout = 15000 ms`：蓝牙断开满
@@ -66,11 +66,11 @@ GPL-3.0，只能参考其中的行为观察和设计思路，不复制代码、�
 
 **建议：** 在有序断开路径上补发 `0xEA01`，参考同样的不发判据，并加单元测试覆盖「已声明 / 未声明 / 链路已关」。
 重连间隔不要全局调到 16 秒：WinPlay、DiPlay 的快速重连属于发布门槛，只能通过
-[`ReceiverCompatibility`](../app/src/main/java/com/mcarplay/app/compat/ReceiverCompatibility.kt) 按实例和固件启用。艾瑞泽 8 断开后
+[`ReceiverCompatibility`](../../app/src/main/java/com/mcarplay/app/compat/ReceiverCompatibility.kt) 按实例和固件启用。艾瑞泽 8 断开后
 约 20 秒的原厂崩溃来自另一套固件的空闲定时器，与奥迪的设备移除计时不是同一机制，只能作对照方向，不能据此认定 `0xEA01`
 能修复它。
 
-**已实现（2026-11-05，未实车验证）：** 判据在 [`EaSessionStop`](../app/src/main/java/com/mcarplay/app/iap2/EaSessionStop.kt)，
+**已实现（2026-11-05，未实车验证）：** 判据在 [`EaSessionStop`](../../app/src/main/java/com/mcarplay/app/iap2/EaSessionStop.kt)，
 发送在 `Iap2SenderSession.stopEaSessions()`，与上面的建议有几处不同：
 - 不发的情况是：本轮没发过 `0xEA00`、已经发过一次、车机可收清单**明确声明**了但不含 `0xEA01`、链路已关。没有可收清单时照发，
   因为奥迪 9310 形态不发清单。
@@ -95,11 +95,11 @@ GPL-3.0，只能参考其中的行为观察和设计思路，不复制代码、�
 
 **建议：** 在所有默认路由中，先选 IPv4 网关，再选全局 IPv6，最后才选链路本地，并把候选列表写进连接日志。这是纯函数改动，
 可以完整做单元测试。CarPToCarL 同时修了入网互斥问题；mcarplay 的 `joinCarPlayNetwork` 进入时先 `release()`
-（[`WifiCarPlayConnector.kt:204`](../app/src/main/java/com/mcarplay/app/net/WifiCarPlayConnector.kt:204)），唯一调用点在
-[`SessionController.kt:1431`](../app/src/main/java/com/mcarplay/app/SessionController.kt:1431)，看来不受影响。
+（[`WifiCarPlayConnector.kt:204`](../../app/src/main/java/com/mcarplay/app/net/WifiCarPlayConnector.kt:204)），唯一调用点在
+[`SessionController.kt:1431`](../../app/src/main/java/com/mcarplay/app/SessionController.kt:1431)，看来不受影响。
 
 **已实现（2026-11-05，未实车验证）：** `WifiCarPlayConnector.gatewayCandidates()` 收集所有默认路由的网关，交给
-[`EndpointHosts.gatewayCandidates`](../app/src/main/java/com/mcarplay/app/net/EndpointHosts.kt) 剔除 `0.0.0.0` / `::` 并按
+[`EndpointHosts.gatewayCandidates`](../../app/src/main/java/com/mcarplay/app/net/EndpointHosts.kt) 剔除 `0.0.0.0` / `::` 并按
 IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。mDNS 兜底日志在有多个网关时列出其余候选
 （`其余默认路由网关 …`）。兜底仍只把首选网关放进端点，行为与此前一致，只是选法变了。
 
@@ -116,7 +116,7 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 1. 用带「未处理命令」日志的构建复现，确认 CarWith 按钮对应哪条 CarLife 命令。
 2. 在 remote 或 debug 构建里对比两种做法：
    - A：手机向车机发无参数 `requestUI`（mcarplay 已有向车机 POST `/command` 的通道，见
-     [`AirPlayClient.assertModes`](../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt:817)，只需新增请求体）；
+     [`AirPlayClient.assertModes`](../../app/src/main/java/com/mcarplay/app/airplay/AirPlayClient.kt:817)，只需新增请求体）；
    - B：照真 iPhone 点 OEM 图标的序列，发出把主屏让给车机的 `modesChanged`。
 3. 记录每种做法下车机是否切回原生界面、CarPlay 音频是否保留、再点 CarPlay 图标能否恢复。
 
@@ -134,7 +134,7 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 他们据此把推流中的邀请视为「要求重建」并处理。这个修法未经验证，ID7 的音频也始终没有出声。
 
 **现状：** mcarplay 在 VW4131 上的症状不同：音频 SETUP 成功，问题出在第二次 RECORD 后车机复位，随后整机重启。针对 VW4131 的
-单次 RECORD 规则在 `3561308` 里，尚未合入 main，也在等实车复测。[`CarPlayCtrlAdvertiser.kt:314`](../app/src/main/java/com/mcarplay/app/net/CarPlayCtrlAdvertiser.kt:314)
+单次 RECORD 规则在 `3561308` 里，尚未合入 main，也在等实车复测。[`CarPlayCtrlAdvertiser.kt:314`](../../app/src/main/java/com/mcarplay/app/net/CarPlayCtrlAdvertiser.kt:314)
 收到邀请时只计数、记日志。
 
 **建议：** 先在已有的 VW4131 报告里查推流期间有没有邀请，以及它与拆链的时间关系。确认有同样的模式，再考虑「邀请即重建」；
@@ -142,9 +142,9 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 
 ### 5. 帧率和画布尺寸实验
 
-**现状：** [`CarLifeProtocol.kt:79`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeProtocol.kt:79) 设
+**现状：** [`CarLifeProtocol.kt:79`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeProtocol.kt:79) 设
 `DEFAULT_FPS = 30`；`videoInitPayload` 写入宽、高和帧率（`:244`）。
-[`CarLifeStateMachine.kt:215`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeStateMachine.kt:215) 用默认值请求，
+[`CarLifeStateMachine.kt:215`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeStateMachine.kt:215) 用默认值请求，
 `videoRequestFor` 把长边限制在 1920（`:265`）。
 
 **外部依据：**
@@ -163,8 +163,8 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 
 ### 6. 车机语音键和 GPS 转发
 
-**现状：** [`CarLifeProtocol.kt:250`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeProtocol.kt:250) 的 `hardKeyFor`
-只映射 MEDIA_NEXT / MEDIA_PREVIOUS。[`VirtualIap2Link.kt:558`](../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt:558)
+**现状：** [`CarLifeProtocol.kt:250`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeProtocol.kt:250) 的 `hardKeyFor`
+只映射 MEDIA_NEXT / MEDIA_PREVIOUS。[`VirtualIap2Link.kt:558`](../../app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt:558)
 收到 `0xFFFB` LocationInformation 只回链路 ACK。
 
 **外部依据：** 见 CarPToCarL `docs/carlife-voice-gps-20261104.md`。
@@ -178,9 +178,9 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 
 ### 7. 让用户主动选择「附着现有 CarLife」
 
-**现状：** 默认的 `COMPATIBLE` 策略（[`CarLifeSession.kt:164`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeSession.kt:164)）已经先附着已有七口，
+**现状：** 默认的 `COMPATIBLE` 策略（[`CarLifeSession.kt:164`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeSession.kt:164)）已经先附着已有七口，
 连不上才请求 CarWith 入口；只附着、不请求入口的 `ATTACH_EXISTING`
-（[`CarLifeLauncher.kt:299`](../app/src/main/java/com/mcarplay/app/carlife/CarLifeLauncher.kt:299)）在用户界面上没有入口。
+（[`CarLifeLauncher.kt:299`](../../app/src/main/java/com/mcarplay/app/carlife/CarLifeLauncher.kt:299)）在用户界面上没有入口。
 
 **外部依据：** CarPToCarL 和 AuDiCar 都要求用户先在手机上进入 CarLife「无线 WLAN 连接」，并停在「正在连接」，引擎这时才应答
 协议（`docs/carlife-hijack-findings.md`）。
@@ -193,18 +193,18 @@ IPv4 → 全局 IPv6 → 链路本地排序；`gatewayAddress()` 取第一项。
 ### 8. 诊断和连接细节的对照
 
 - **iAP2 热点凭据重试：** AuDiCar 的 `docs/iphone-ref-summary.md` 记录，真 iPhone 在交接卡住时每 3 秒发一对
-  `0x4E0E + 0x5702`，最多 5 轮。mcarplay（[`Iap2SenderSession.kt:350`](../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt:350)
+  `0x4E0E + 0x5702`，最多 5 轮。mcarplay（[`Iap2SenderSession.kt:350`](../../app/src/main/java/com/mcarplay/app/iap2/Iap2SenderSession.kt:350)
   起）最多发两次 `0x5702`，中间重发设备状态问候，之后轮询 ctrl 邀请；`0x4E0E` 要到 `0x4301` 之后才发。
   建议先对照艾瑞泽 8 的真 iPhone 抓包，确认差异是否影响首次配对，再决定是否改。
 - **发送缓冲采样：** hypercar 用 `TCP_INFO` 和 `TIOCOUTQ` 采样 TCP 发送队列（GPL，只参考思路），可以区分「本机发送积压」和
   「接收端停止读取」。mcarplay 现有诊断区分 CarWith 源帧和传输写入，但没有内核发送队列采样。
 - **其他：** 计时服务器的请求计数，以及给每次连接尝试标注来源（自动、手动、回连），见 AuDiCar `docs/CHANGELOG.md`。两者都能
-  减少报告里的歧义，属于诊断增强，按 `docs/DIAGNOSTICS.md` 的规则补充和脱敏。
+  减少报告里的歧义，属于诊断增强，按 `docs/architecture/DIAGNOSTICS.md` 的规则补充和脱敏。
 
 ## 不照搬的部分
 
 - 外部项目的实车结论（奥迪、ID7、宝马等）不写进 mcarplay 的兼容性说明。mcarplay 的支持声明只能来自
-  `docs/CARWITH-ENTRY-FINDINGS.md` 中的自有证据。
+  `docs/history/CARWITH-ENTRY-FINDINGS.md` 中的自有证据。
 - 外部项目的修复很多标为「待上车验证」，引用时保留这一状态。
 - 全局时序改动（16 秒重连下限、18 秒冷却）会影响已通过发布门槛的接收端，只能按车机策略启用。
 - 外部文档中的 MAC、SSID、序列号等标识不复制进本仓库，本文也没有引用。
