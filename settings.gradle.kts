@@ -25,5 +25,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "mcarplay"
+rootProject.name = "CTLink"
 include(":app")
