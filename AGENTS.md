@@ -39,7 +39,9 @@ they still say `mcarplay`.
 There is no AIDL interface and no `capture/`, `render/`, `shizuku/`, `launcher/` or `ui/car/` package in the current
 tree; `buildFeatures.aidl` is still switched on in `app/build.gradle.kts` but nothing uses it.
 
-Resources and assets are in `app/src/main/res/` and `app/src/main/assets/`. Other source sets:
+Resources are in `app/src/main/res/`. There is no checked-in `app/src/main/assets/`; assets are generated at build
+time by `bundleRootAssets` in `app/build.gradle.kts` (`changelog/CHANGELOG.md`, `legal/LICENSE`, `legal/NOTICE`,
+`legal/DISCLAIMER.md`, `legal/THIRD_PARTY_NOTICES.md`). Other source sets:
 
 - `app/src/debug/`: debug-only components: `BtAnchorService` (bench emulation only; not evidence for vehicle support)
   and the RGP08 process-probe services `ReconnectPrefsWarmService` / `ReconnectPrefsColdService` (non-exported,

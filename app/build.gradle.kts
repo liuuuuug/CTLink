@@ -166,33 +166,62 @@ android {
 }
 
 /**
- * 把仓库根目录的 CHANGELOG.md 打进 assets（`changelog/CHANGELOG.md`），供更新后的
- * 「更新内容」弹窗按界面语言展示当前版本条目。生成目录不入库，改 CHANGELOG 即随构建更新。
+ * 把仓库根目录的 CHANGELOG.md 与法定声明文件打进 assets：
+ * `changelog/CHANGELOG.md` 供更新后的「更新内容」弹窗按界面语言展示当前版本条目；
+ * `legal/LICENSE`、`legal/NOTICE`、`legal/DISCLAIMER.md`、`legal/THIRD_PARTY_NOTICES.md`
+ * 随 APK 原样分发，满足 GPLv3 第 4、6 条。生成目录不入库，改根目录文件即随构建更新。
  */
-abstract class BundleChangelogTask : DefaultTask() {
+abstract class BundleRootAssetsTask : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val changelog: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val license: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val notice: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val disclaimer: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val thirdPartyNotices: RegularFileProperty
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
     @TaskAction
     fun bundle() {
-        val target = outputDir.get().dir("changelog").asFile
-        target.mkdirs()
-        changelog.get().asFile.copyTo(target.resolve("CHANGELOG.md"), overwrite = true)
+        val root = outputDir.get().asFile
+        val changelogDir = root.resolve("changelog").apply { mkdirs() }
+        changelog.get().asFile.copyTo(changelogDir.resolve("CHANGELOG.md"), overwrite = true)
+
+        val legalDir = root.resolve("legal").apply { mkdirs() }
+        license.get().asFile.copyTo(legalDir.resolve("LICENSE"), overwrite = true)
+        notice.get().asFile.copyTo(legalDir.resolve("NOTICE"), overwrite = true)
+        disclaimer.get().asFile.copyTo(legalDir.resolve("DISCLAIMER.md"), overwrite = true)
+        thirdPartyNotices.get().asFile.copyTo(legalDir.resolve("THIRD_PARTY_NOTICES.md"), overwrite = true)
     }
 }
 
-val bundleChangelog =
-    tasks.register<BundleChangelogTask>("bundleChangelog") {
-        changelog.set(rootProject.layout.projectDirectory.file("CHANGELOG.md"))
+val bundleRootAssets =
+    tasks.register<BundleRootAssetsTask>("bundleRootAssets") {
+        val rootDir = rootProject.layout.projectDirectory
+        changelog.set(rootDir.file("CHANGELOG.md"))
+        license.set(rootDir.file("LICENSE"))
+        notice.set(rootDir.file("NOTICE"))
+        disclaimer.set(rootDir.file("DISCLAIMER.md"))
+        thirdPartyNotices.set(rootDir.file("THIRD_PARTY_NOTICES.md"))
     }
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(bundleChangelog, BundleChangelogTask::outputDir)
+        variant.sources.assets?.addGeneratedSourceDirectory(bundleRootAssets, BundleRootAssetsTask::outputDir)
     }
 }
 

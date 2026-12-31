@@ -136,9 +136,9 @@ GitHub Actions 工作流（`.github/workflows/`）：
 1. **许可证与声明随包提供**：
    源码归档必须包含根目录 `LICENSE`（完整 GPL-3.0 文本）、`NOTICE`、
    `THIRD_PARTY_NOTICES.md`、`DISCLAIMER.md`、`BUILD.md` 与 `docs/licenses/`。
-   APK 当前只打包 `assets/changelog/CHANGELOG.md`，**`v1.0.0` 也没有内嵌 LICENSE / NOTICE / DISCLAIMER**；
-   发布页提供了对应 tag 的源码链接，但后续版本应把 `LICENSE`、`NOTICE`、`DISCLAIMER.md` 加入 `assets/`，
-   或在 Release 正文固定附源码获取地址，以满足 GPLv3 第 4、6 条。
+   自 `bundleRootAssets` 构建任务起，APK 在构建时把根目录 `LICENSE`、`NOTICE`、`DISCLAIMER.md`、
+   `THIRD_PARTY_NOTICES.md` 原样打进 `assets/legal/`（与 `assets/changelog/CHANGELOG.md` 同一任务生成）；
+   已发布的 `v1.0.0` 及更早 APK 未内嵌这些文件，其发布页以对应 tag 源码链接满足 GPLv3 第 4、6 条。
 2. **源码与二进制对应**：公开的 APK 必须能由公开的对应 tag 源码复现；tag 公布时同时提供源码归档，不得仅提供 APK。
 3. **敏感信息清理**：
    - `local.properties` 只写 `sdk.dir`，不得含任何地址、sharecode 或密钥；
