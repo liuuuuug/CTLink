@@ -9,6 +9,14 @@ Prepared for public open-source release on 2026-12-30 (Asia/Shanghai).
 This NOTICE documents the actual source lineage of the code in this
 repository and preserves all upstream copyright and permission notices.
 
+Rename and first release (2026-12-31): the project is published as CTLink
+at https://github.com/liuuuuug/CTLink, with release v1.0.0 (tag v1.0.0,
+signed APK CTLink-1.0.0.apk). "CTLink" replaces the working name
+"mcarplay-ct5-source" used in the 2026-12-30 package only; the on-device
+package name remains com.ct5carwith.bridge and the Kotlin namespace remains
+com.mcarplay.app. This NOTICE, the preserved upstream notices and
+docs/licenses/ are unchanged by the rename.
+
 ========================================================================
 1. UPSTREAM BASELINE AND SOURCE LINEAGE
 ========================================================================
@@ -140,8 +148,8 @@ Relative to liuuuuug/CT5-CarWith-Bridge @ 0205884:
 
   * CT5 / GM A2LL wireless CarPlay + CarWith bridge stabilization:
       - iAP2 LINK generation/state reset on peer SYN and marker handling;
-      - real Bluetooth MAC identity (88:2F:92:C8:AE:4E) unified through
-        PhoneIdentity / DeviceIdentity / BtSession;
+      - real Bluetooth MAC identity (partial: 88:2F:92:XX:XX:4E) unified
+        through PhoneIdentity / DeviceIdentity / BtSession;
       - inbound handshake verification and session ownership commit
         (BtSessionGate) to eliminate competing RFCOMM sessions;
       - tunnel MFi challenge driven by the 0xAA01 EC/RSA certificate type

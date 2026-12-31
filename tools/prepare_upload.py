@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {
-    ".editorconfig", ".gitattributes", ".gitignore", "AGENTS.md", "LICENSE", "NOTICE",
+    ".editorconfig", ".gitattributes", ".gitignore", "AGENTS.md", "CONTRIBUTING.md", "LICENSE", "NOTICE",
     "README.md", "README.zh-CN.md", "BUILD.md", "CHANGELOG.md", "DISCLAIMER.md", "THIRD_PARTY_NOTICES.md",
     "IMPLEMENTATION_PLAN.md", "build.gradle.kts",
     "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
