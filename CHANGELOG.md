@@ -3,6 +3,24 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.0] - 2026-12-31
+
+> **CTLink 首个正式开源发布（signed release）。** 由 CT5 精简版整理而来，应用内更新源固定为 `liuuuuug/CTLink`。本条目仅标识发布产物，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **首个正式签名版本**：以正式 keystore 签名，产物为 `CTLink-1.0.0.apk`，并随 Release 提供 `SHA256SUMS.txt` 与 `signing-certificate.txt`。
+- **来源与许可**：基于 CT5 开源准备版整理；上游与第三方许可、声明见 `LICENSE`、`NOTICE`、`THIRD_PARTY_NOTICES.md`、`DISCLAIMER.md`。
+- **更新机制**：应用内更新固定读取 `liuuuuug/CTLink` 的 GitHub Releases；由旧 debug 包（仅认 `mcarplay-*.apk`）升级到本版需卸载重装一次，之后签名一致可直接应用内更新。
+- **兼容性说明**：本版本未新增实车验证结论；已记录的实车结果仅针对所测 Cadillac CT5 / GM A2LL 组合，不代表对其他车型、车机或固件的兼容性。
+
+### English
+- **First signed public release:** built and signed with a release keystore; artifact `CTLink-1.0.0.apk`, published with `SHA256SUMS.txt` and `signing-certificate.txt`.
+- **Provenance and licensing:** consolidated from the CT5 open-source preparation line; see `LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md` and `DISCLAIMER.md` for upstream and third-party notices.
+- **Updates:** in-app updates read GitHub Releases from `liuuuuug/CTLink`. Upgrading from the legacy debug build (which only recognizes `mcarplay-*.apk`) requires one uninstall/reinstall; subsequent signed updates apply in place.
+- **Compatibility:** this release adds no new real-vehicle evidence; recorded results apply only to the tested Cadillac CT5 / GM A2LL combination and do not imply compatibility with other vehicles, head units or firmware.
+
+---
+
 ## [ct5-1.0.0-clean] - 2026-12-30
 
 > **CT5 精简版（未打 tag）：移除远程调试与云端桥，导出可选脱敏/未脱敏，删除假息屏。**
