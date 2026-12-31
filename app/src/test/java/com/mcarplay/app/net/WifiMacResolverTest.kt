@@ -63,4 +63,32 @@ class WifiMacResolverTest {
         assertFalse(WifiMacResolver.isRealSource(null))
         assertTrue(WifiMacResolver.isRealSource(WifiMacResolver.Resolved("c2:11:22:33:44:55", WifiMacResolver.SOURCE_SYSFS)))
     }
+
+    /** 自动重试候选链：手动值最前，占位值兜底，SETUP 500 总能换到下一个「只改 macAddress」的候选。 */
+    @Test
+    fun candidatesEndWithPlaceholderSoRetryAlwaysHasANextValue() {
+        val candidates = WifiMacResolver.candidates(null, manualMac = "C2:11:22:33:44:55")
+        assertEquals(listOf("c2:11:22:33:44:55", "aa:bb:cc:dd:ee:ff"), candidates.map { it.mac })
+        assertEquals(WifiMacResolver.SOURCE_MANUAL, candidates.first().source)
+        assertEquals(WifiMacResolver.SOURCE_PLACEHOLDER, candidates.last().source)
+    }
+
+    /** 没有任何来源可用时，候选链仍只有占位值一项（不产生空重试）。 */
+    @Test
+    fun candidatesWithoutAnySourceHoldOnlyThePlaceholder() {
+        assertEquals(
+            listOf(WifiMacResolver.PLACEHOLDER_MAC),
+            WifiMacResolver.candidates(null).map { it.mac },
+        )
+    }
+
+    /** 候选链去重：手动值与自动值相同时不重复尝试同一个地址。 */
+    @Test
+    fun candidatesDedupeIdenticalAddresses() {
+        val manual = "aa:bb:cc:dd:ee:ff"
+        assertEquals(
+            listOf(WifiMacResolver.PLACEHOLDER_MAC),
+            WifiMacResolver.candidates(null, manualMac = manual).map { it.mac },
+        )
+    }
 }

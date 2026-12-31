@@ -3,14 +3,14 @@ package com.mcarplay.app.util
 import android.content.Context
 
 /**
- * 「本机 Wi-Fi 地址」手动填写值，供 AirPlay SETUP 的 `macAddress` 使用。
+ * 「本机 Wi-Fi 地址」手动填写值的存储（旧版本入口已移除，仅保留读取与校验）。
  *
  * 与 [PhoneIdentity]（蓝牙 MAC，供 iAP2 0x4300 / 0x4E0E / mDNS TXT id / AirPlay `deviceID`）
  * 分开存放：蓝牙 MAC 与 Wi-Fi MAC 是两个字段，不能混填。
  *
  * 背景：Android 11+ 读不到 Wi-Fi 接口硬件地址，[com.mcarplay.app.net.WifiMacResolver] 会依次退回
- * sysfs 与「由链路本地 IPv6（EUI-64）反推」。CT5（AirTunes/450.14.1）实测对 EUI-64 反推值回
- * SETUP 500，因此提供手动填写作为逃生口：填写后优先于任何自动解析结果。
+ * sysfs、由链路本地 IPv6（EUI-64）反推，最后是占位值。v1.0.5 起 SETUP 500 由客户端自动按候选顺序
+ * 重试（只改 macAddress），普通用户无需填写；旧版本保存过的值仍作为候选链第一位生效。
  *
  * 与蓝牙地址不同，车机热点上看到的多是系统随机化地址（本地管理位置位），校验必须接受它。
  */

@@ -16,7 +16,6 @@
     <string name="main_checking">Checking…</string>
     <string name="main_badge_ready">Ready</string>
     <string name="main_bt_identity_title">Phone Bluetooth address</string>
-    <string name="main_wifi_identity_title">Phone Wi-Fi address (AirPlay)</string>
     <string name="cd_bluetooth">Bluetooth</string>
     <string name="main_bt_title">Bluetooth pairing</string>
     <string name="main_pick_device">Choose device</string>

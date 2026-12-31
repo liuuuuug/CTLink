@@ -11,31 +11,34 @@ import java.net.NetworkInterface
  * 2026-11-02 艾瑞泽 8 车机日志：真 iPhone 在这里填自己的 Wi-Fi 地址（热点上的随机化地址），车机记为
  * `mAutoReConnectMacAddress`，用来把热点上的终端与会话对上；mcarplay 一直填占位 `aa:bb:cc:dd:ee:ff`。
  *
- * Android 11+ 普通应用拿不到硬件地址，依次尝试：手动填写（「连接准备 → 本机 Wi-Fi 地址」）→
- * 接口硬件地址 → sysfs 直读 → 由 EUI-64 形式的链路本地 IPv6 反推。都失败返回 null（调用方保留旧值）。
+ * Android 11+ 普通应用拿不到硬件地址，依次尝试：手动填写（仅旧版本保存过的值，界面入口已移除）→
+ * 接口硬件地址 → sysfs 直读 → 由 EUI-64 形式的链路本地 IPv6 反推，最后是占位值。
  * 随机化地址的本地管理位是置位的，与蓝牙地址的校验不同，这里必须接受。
+ *
+ * [candidates] 给出完整的候选顺序：SETUP 返回 500 时由客户端依次换下一个候选重发（只改 macAddress）。
  */
 object WifiMacResolver {
     const val SOURCE_MANUAL = "手动填写"
     const val SOURCE_INTERFACE = "接口硬件地址"
     const val SOURCE_SYSFS = "sysfs"
     const val SOURCE_EUI64 = "链路本地 IPv6（EUI-64）"
+    const val SOURCE_PLACEHOLDER = "占位值"
+
+    /** catplay 沿用的占位值；不是任何手机的真实地址，手动填写也要丢弃。 */
+    const val PLACEHOLDER_MAC = "aa:bb:cc:dd:ee:ff"
 
     data class Resolved(
         val mac: String,
         val source: String,
     )
 
-    /** catplay 沿用的占位值；不是任何手机的真实地址，手动填写也要丢弃。 */
-    private const val PLACEHOLDER_MAC = "aa:bb:cc:dd:ee:ff"
-
     private val MAC_REGEX = Regex("(?i)\\b([0-9a-f]{2}:){5}[0-9a-f]{2}\\b")
     private val INTERFACE_NAME = Regex("[A-Za-z0-9_.-]{1,32}")
 
     /**
-     * 与 [localAddress] 同一接口的 Wi-Fi MAC；须在后台线程调用。
+     * 与 [localAddress] 同一接口的 Wi-Fi MAC；须在后台线程调用。取不到真实值返回 null。
      *
-     * @param manualMac 用户在「连接准备 → 本机 Wi-Fi 地址」手工填写的地址；合法时最优先。
+     * @param manualMac 旧版本保存过的手动填写地址；合法时最优先。
      * @param allowDerivedEui64 false = REAL_WIFI_MAC 单变量实验：不采用 EUI-64 反推值，
      *   只接受手动填写或接口/sysfs 读到的真实值，取不到返回 null（调用方回退占位值）。
      */
@@ -43,19 +46,43 @@ object WifiMacResolver {
         localAddress: InetAddress?,
         manualMac: String? = null,
         allowDerivedEui64: Boolean = true,
-    ): Resolved? {
-        manualMac?.let(::parseMac)?.takeUnless { it == PLACEHOLDER_MAC }?.let { return Resolved(it, SOURCE_MANUAL) }
-        val nif = localAddress?.let { runCatching { NetworkInterface.getByInetAddress(it) }.getOrNull() } ?: return null
-        val name = nif.name
-        runCatching { nif.hardwareAddress }.getOrNull()?.let(::formatMac)?.let { return Resolved(it, SOURCE_INTERFACE) }
-        if (name != null && INTERFACE_NAME.matches(name)) {
-            runCatching { File("/sys/class/net/$name/address").readText() }.getOrNull()?.let(::parseMac)?.let {
-                return Resolved(it, SOURCE_SYSFS)
+    ): Resolved? =
+        candidates(localAddress, manualMac, allowDerivedEui64)
+            .firstOrNull { it.source != SOURCE_PLACEHOLDER }
+
+    /**
+     * SETUP `macAddress` 的完整候选顺序（去重）：手动填写 → 接口硬件地址 → sysfs →
+     * EUI-64 反推 → 占位值。末位恒为占位值，保证 SETUP 500 时总有「只改 macAddress」的下一个候选。
+     * 须在后台线程调用。
+     */
+    fun candidates(
+        localAddress: InetAddress?,
+        manualMac: String? = null,
+        allowDerivedEui64: Boolean = true,
+    ): List<Resolved> {
+        val out = ArrayList<Resolved>(5)
+
+        fun add(
+            mac: String?,
+            source: String,
+        ) {
+            if (mac != null && out.none { it.mac == mac }) out += Resolved(mac, source)
+        }
+        add(manualMac?.let(::parseMac)?.takeUnless { it == PLACEHOLDER_MAC }, SOURCE_MANUAL)
+        val nif = localAddress?.let { runCatching { NetworkInterface.getByInetAddress(it) }.getOrNull() }
+        if (nif != null) {
+            val name = nif.name
+            add(runCatching { nif.hardwareAddress }.getOrNull()?.let(::formatMac), SOURCE_INTERFACE)
+            if (name != null && INTERFACE_NAME.matches(name)) {
+                add(runCatching { File("/sys/class/net/$name/address").readText() }.getOrNull()?.let(::parseMac), SOURCE_SYSFS)
+            }
+            if (allowDerivedEui64) {
+                val addresses = runCatching { nif.inetAddresses.toList() }.getOrDefault(emptyList())
+                add(addresses.firstNotNullOfOrNull(::macFromEui64), SOURCE_EUI64)
             }
         }
-        if (!allowDerivedEui64) return null
-        val addresses = runCatching { nif.inetAddresses.toList() }.getOrDefault(emptyList())
-        return addresses.firstNotNullOfOrNull(::macFromEui64)?.let { Resolved(it, SOURCE_EUI64) }
+        out += Resolved(PLACEHOLDER_MAC, SOURCE_PLACEHOLDER)
+        return out
     }
 
     /** 真实来源（手动填写 / 接口硬件地址 / sysfs）才算拿到真实 Wi-Fi MAC；EUI-64 反推只是近似。 */

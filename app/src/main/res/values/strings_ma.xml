@@ -89,8 +89,6 @@
     <string name="ma_audio_granted">已授权</string>
     <string name="ma_audio_projection_ready">投屏权限已就绪 · 连接时可选开启</string>
     <string name="ma_badge_not_set">未设置</string>
-    <string name="ma_wifi_identity_missing">未填写 · 可选；SETUP 500 时填写车机热点上的本机 Wi-Fi MAC</string>
-    <string name="ma_wifi_identity_set">%1$s · 手动填写（AirPlay SETUP macAddress）</string>
     <string name="ma_bt_identity_missing">未获取 · 点此手动填写本机蓝牙地址（车机需要真实 MAC 才会下发热点凭据）</string>
     <string name="ma_badge_not_ready">未就绪</string>
     <string name="ma_scan_denied_status">未授予「附近的设备」权限——无法扫描；可到系统设置授权后重开本弹窗</string>

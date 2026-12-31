@@ -12,8 +12,8 @@
     <string name="sf_chery_disable_bt_off">已关闭：奇瑞连接期间保持车机蓝牙开启（下次连接起效）</string>
     <string name="sf_transcode_mismatch_on">已开启：尺寸不符时直接手机端转码（下次连接起效）</string>
     <string name="sf_transcode_mismatch_off">已关闭：仅在车机连续要关键帧，或源画面明显宽于车机流时自动转码（下次连接起效）</string>
-    <string name="sf_ct5_real_wifi_mac_on">已开启：CT5 REAL_WIFI_MAC 单变量（SETUP 只用真实 Wi-Fi MAC，下次连接起效）</string>
-    <string name="sf_ct5_real_wifi_mac_off">已关闭：CT5 恢复自动解析 Wi-Fi MAC（下次连接起效）</string>
+    <string name="sf_ct5_real_wifi_mac_on">已开启：CT5 REAL_WIFI_MAC 单变量（SETUP 只用真实来源，500 时自动换候选重试；下次连接起效）</string>
+    <string name="sf_ct5_real_wifi_mac_off">已关闭：CT5 恢复自动解析 Wi-Fi MAC（含 EUI-64 反推；下次连接起效）</string>
     <string name="sf_ct5_video_only_on">已开启：CT5 视频单流 SETUP 实验（下次连接起效）</string>
     <string name="sf_ct5_video_only_off">已关闭：CT5 初始 SETUP 恢复完整能力（下次连接起效）</string>
     <string name="sf_scale_running">保存后下次连接起效；当前连接按 %1$d%% 运行</string>

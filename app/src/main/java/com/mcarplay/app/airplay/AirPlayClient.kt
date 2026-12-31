@@ -1492,27 +1492,29 @@ class AirPlayClient(
         // REAL_WIFI_MAC 单变量开关：只对 CT5 A2LL 生效，关闭时保留原自动解析（含 EUI-64 反推）。
         val ct5RealWifiMacProbe = isCt5 && CompatibilityPrefs.ct5RealWifiMacSetupRuntime
         val manualWifiMac = context?.let(WifiIdentity::manualMac)
-        val wifiMac =
+        // SETUP 500 的自动逃生口：按候选顺序依次换 macAddress 重发（只改这一个字段），
+        // 不需要用户去系统设置里翻 Wi-Fi MAC。
+        val wifiMacCandidates: List<WifiMacResolver.Resolved> =
             if (policy.reportWifiMacInSetup) {
-                WifiMacResolver
-                    .resolve(
-                        socket?.localAddress,
-                        manualMac = manualWifiMac,
-                        allowDerivedEui64 = !ct5RealWifiMacProbe,
-                    ).also { resolved ->
-                        log(
-                            resolved?.let { "AIRPLAY: SETUP macAddress=本机 Wi-Fi 地址（来源：${it.source}）" }
-                                ?: "AIRPLAY: 未取得本机 Wi-Fi 地址——SETUP macAddress 仍用占位值" +
-                                if (ct5RealWifiMacProbe) {
-                                    "（REAL_WIFI_MAC 单变量实验不采用 EUI-64 反推值；可在「连接准备 → 本机 Wi-Fi 地址」手动填写）"
-                                } else {
-                                    ""
-                                },
-                        )
-                    }
+                WifiMacResolver.candidates(
+                    socket?.localAddress,
+                    manualMac = manualWifiMac,
+                    allowDerivedEui64 = !ct5RealWifiMacProbe,
+                )
             } else {
-                null
+                listOf(WifiMacResolver.Resolved(PLACEHOLDER_WIFI_MAC, WifiMacResolver.SOURCE_PLACEHOLDER))
             }
+        // 单变量规则：同一轮连接内重试只改 macAddress；sessionUUID 等差量只生成一次。
+        val sessionUuid =
+            java.util.UUID
+                .randomUUID()
+                .toString()
+                .uppercase()
+        val sessionCorrelationUuid =
+            java.util.UUID
+                .randomUUID()
+                .toString()
+                .uppercase()
         // CT5 单变量实验开关（默认关闭）：设置页开关或系统属性任一开启时先做视频单流 SETUP，
         // 不修改 Pair-Setup / Pair-Verify，也不一次改动多个变量。
         val ct5VideoOnlyProbe =
@@ -1521,16 +1523,6 @@ class AirPlayClient(
                     System.getProperty("ct5.bridge.video_only_setup", "false").equals("true", ignoreCase = true) ||
                         CompatibilityPrefs.ct5VideoOnlySetupRuntime
                 )
-        val body =
-            buildSessionSetupBody(
-                deviceId,
-                timingServer.port,
-                encrypted = cipher != null,
-                macAddress = wifiMac?.mac ?: PLACEHOLDER_WIFI_MAC,
-                includeMainBuffered = policy.offerMainBufferedAudio,
-                includeHevc = policy.offerHevc,
-                videoOnly = ct5VideoOnlyProbe,
-            )
         if (!policy.offerMainBufferedAudio) {
             log("AIRPLAY: 不提议 mainBuffered（本端仅实现 UDP type100/101 音频，未实现 type103 缓冲音频）")
         }
@@ -1545,69 +1537,112 @@ class AirPlayClient(
                 ),
             )
         }
-        log(
-            "AIRPLAY: 初始 SETUP body=${body.size}B timingPort=${timingServer.port} " +
-                "deviceID=$deviceId macAddress来源=${wifiMac?.source ?: "占位值"} " +
-                "uri=/setup contentType=application/x-apple-binary-plist " +
-                "加密=${if (cipher != null) "是" else "否（et=NONE）"}" +
-                " videoOnly=$ct5VideoOnlyProbe",
-        )
-        val (statusLine, responseBody) =
-            try {
-                // 请求 URI 用相对路径 `/setup`（catplay AirPlayRtspClient::initial_setup 同款）：
-                // 部分老固件（210.81 时代）只认相对 URI，发绝对 `rtsp://host:port/` 会 404/400。
-                request(
-                    "SETUP",
-                    "/setup",
-                    body,
-                    contentType = "application/x-apple-binary-plist",
-                    onWritten = {
-                        initialSetupWritten.set(true)
-                        if (policy.keepNetworkSessionDuringSetupHandoffOnBluetoothLoss) {
-                            log("GS3: AirPlay SETUP 已发出，进入网络交接窗口——继续等待 RECORD")
-                        }
+        // 只有已登记上报 Wi-Fi MAC 的车机进入候选链；其中只有 CT5 A2LL 在 500 时自动换下一个候选。
+        val attempts = wifiMacCandidates.take(if (isCt5) wifiMacCandidates.size else 1)
+        var usedWifiMac: WifiMacResolver.Resolved = attempts.first()
+        var statusLine = ""
+        var responseBody = byteArrayOf()
+        for ((index, candidate) in attempts.withIndex()) {
+            val attempt = index + 1
+            usedWifiMac = candidate
+            val body =
+                buildSessionSetupBody(
+                    deviceId,
+                    timingServer.port,
+                    encrypted = cipher != null,
+                    macAddress = candidate.mac,
+                    includeMainBuffered = policy.offerMainBufferedAudio,
+                    includeHevc = policy.offerHevc,
+                    videoOnly = ct5VideoOnlyProbe,
+                    sessionUuid = sessionUuid,
+                    sessionCorrelationUuid = sessionCorrelationUuid,
+                )
+            if (attempt == 1) {
+                log(
+                    if (candidate.source == WifiMacResolver.SOURCE_PLACEHOLDER) {
+                        "AIRPLAY: 未取得本机 Wi-Fi 地址——SETUP macAddress 仍用占位值" +
+                            if (ct5RealWifiMacProbe) {
+                                "（REAL_WIFI_MAC 单变量实验不采用 EUI-64 反推值）"
+                            } else {
+                                ""
+                            }
+                    } else {
+                        "AIRPLAY: SETUP macAddress=本机 Wi-Fi 地址（来源：${candidate.source}，候选 1/${attempts.size}）"
                     },
                 )
-            } catch (error: IOException) {
-                initialSetupWritten.set(false)
-                log("AIRPLAY: SETUP 失败 - ${error.message}")
-                return null
+            } else {
+                log(
+                    "AIRPLAY: SETUP 500 自动重试 候选 $attempt/${attempts.size}：" +
+                        "仅改 macAddress → ${candidate.mac}（来源：${candidate.source}），其余字段与 sessionUUID 不变",
+                )
             }
-        if (!statusLine.contains("200")) {
+            log(
+                "AIRPLAY: 初始 SETUP body=${body.size}B timingPort=${timingServer.port} " +
+                    "deviceID=$deviceId macAddress来源=${candidate.source} " +
+                    "uri=/setup contentType=application/x-apple-binary-plist " +
+                    "加密=${if (cipher != null) "是" else "否（et=NONE）"}" +
+                    " videoOnly=$ct5VideoOnlyProbe 尝试=$attempt/${attempts.size}",
+            )
+            val response =
+                try {
+                    // 请求 URI 用相对路径 `/setup`（catplay AirPlayRtspClient::initial_setup 同款）：
+                    // 部分老固件（210.81 时代）只认相对 URI，发绝对 `rtsp://host:port/` 会 404/400。
+                    request(
+                        "SETUP",
+                        "/setup",
+                        body,
+                        contentType = "application/x-apple-binary-plist",
+                        onWritten = {
+                            initialSetupWritten.set(true)
+                            if (policy.keepNetworkSessionDuringSetupHandoffOnBluetoothLoss) {
+                                log("GS3: AirPlay SETUP 已发出，进入网络交接窗口——继续等待 RECORD")
+                            }
+                        },
+                    )
+                } catch (error: IOException) {
+                    initialSetupWritten.set(false)
+                    log("AIRPLAY: SETUP 失败 - ${error.message}")
+                    return null
+                }
+            statusLine = response.first
+            responseBody = response.second
+            if (statusLine.contains("200")) break
             initialSetupWritten.set(false)
             val responseHex =
                 responseBody
                     .take(256)
                     .joinToString("") { "%02x".format(it) }
             log(
-                "AIRPLAY: SETUP 应答 [$statusLine]（自报 deviceID=$deviceId）\n" +
+                "AIRPLAY: SETUP 应答 [$statusLine]（自报 deviceID=$deviceId，" +
+                    "macAddress=${candidate.mac} 来源=${candidate.source}）\n" +
                     "  ↳ 响应头: ${lastResponseHeadOfRequest()}\n" +
                     "  ↳ 响应体(${responseBody.size}B 前 ${minOf(responseBody.size, 256)}B)=$responseHex" +
                     (if (responseBody.size > 256) "…" else ""),
             )
+            val code = Ct5Iap2Timing.statusCodeOf(statusLine)
+            if (isCt5 && code == 500 && index + 1 < attempts.size) {
+                // 只改一个变量（macAddress），不回退 Pair-Setup / Pair-Verify
+                continue
+            }
             if (isCt5) {
                 val current =
                     Ct5Iap2Timing.currentSetupProbe(
                         videoOnly = ct5VideoOnlyProbe,
                         // EUI-64 反推值不算「已拿到真实 Wi-Fi MAC」，否则 500 时会把排查引向已满足的条件。
-                        wifiMacResolved = WifiMacResolver.isRealSource(wifiMac),
+                        wifiMacResolved = WifiMacResolver.isRealSource(usedWifiMac),
                     )
                 val next =
                     Ct5Iap2Timing.nextSetupProbe(
                         current,
-                        Ct5Iap2Timing.statusCodeOf(statusLine),
+                        code,
                     )
                 log(
                     Ct5Iap2Timing.phaseLine(
                         Ct5Iap2Timing.Phase.SETUP_FAILED,
                         "status=$statusLine videoOnly=$ct5VideoOnlyProbe " +
-                            "macAddress来源=${wifiMac?.source ?: "占位值"} 当前步骤=$current 单变量下一步=$next" +
-                            "（只改一个变量，不回退 Pair-Setup/Pair-Verify）" +
-                            if (wifiMac?.source == WifiMacResolver.SOURCE_EUI64) {
-                                "；EUI-64 反推值不是真实 Wi-Fi MAC，可在「连接准备 → 本机 Wi-Fi 地址」手动填写"
-                            } else {
-                                ""
-                            },
+                            "macAddress来源=${usedWifiMac.source} 当前步骤=$current 单变量下一步=$next " +
+                            "已自动尝试=$attempt/${attempts.size}" +
+                            "（只改 macAddress 一个变量，不回退 Pair-Setup/Pair-Verify）",
                     ),
                 )
             }
@@ -1627,6 +1662,7 @@ class AirPlayClient(
             }
             return null
         }
+        if (!statusLine.contains("200")) return null
         sessionSetupAccepted = true
         milestone(ConnectionMilestone.SESSION_SETUP)
         val root =
@@ -4078,6 +4114,9 @@ class AirPlayClient(
         includeHevc: Boolean = false,
         /** CT5 单变量实验：true = 仅提议视频 features，暂不含任何音频/缓冲能力。 */
         videoOnly: Boolean = false,
+        /** 单变量重试：同一轮连接内多次 SETUP 复用同一会话 UUID；null = 新生成。 */
+        sessionUuid: String? = null,
+        sessionCorrelationUuid: String? = null,
     ): ByteArray {
         val features =
             CONTROLLER_FEATURES
@@ -4096,16 +4135,19 @@ class AirPlayClient(
                 // iPhone 自己的 AirPlay 版本（catplay 实证值）；此前误用车机的 320.17.7
                 "sourceVersion" to SENDER_SOURCE_VERSION,
                 "timingPort" to timingPort.toLong(),
-                "sessionUUID" to
-                    java.util.UUID
+                "sessionUUID" to (
+                    sessionUuid ?: java.util.UUID
                         .randomUUID()
                         .toString()
-                        .uppercase(),
+                        .uppercase()
+                ),
                 "sessionCorrelationUUID" to
-                    java.util.UUID
-                        .randomUUID()
-                        .toString()
-                        .uppercase(),
+                    (
+                        sessionCorrelationUuid ?: java.util.UUID
+                            .randomUUID()
+                            .toString()
+                            .uppercase()
+                    ),
                 "statsCollectionEnabled" to false,
                 "updateSessionRequest" to false,
                 "keepAliveLowPower" to true,

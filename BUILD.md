@@ -1,6 +1,6 @@
 # 构建与发布说明 / Build and Release Guide
 
-*更新：2026-12-31（Asia/Shanghai）。当前发布：`v1.0.4`。上游直接基线：`liuuuuug/CT5-CarWith-Bridge` @ `0205884`（2026-12-27）。*
+*更新：2026-12-31（Asia/Shanghai）。当前发布：`v1.0.5`。上游直接基线：`liuuuuug/CT5-CarWith-Bridge` @ `0205884`（2026-12-27）。*
 
 ## 1. 环境要求
 
@@ -30,7 +30,7 @@ sdk.dir=/path/to/android-sdk
 | --- | --- | --- |
 | `namespace` | `com.mcarplay.app` | Kotlin 包名、`R` 与 `BuildConfig` 的包名 |
 | `applicationId` | `com.ct5carwith.bridge` | 安装到手机上的包名，`adb`、`run-as`、导出组件都用它 |
-| `versionName` | `1.0.4`（`appVersionName`） | 单一版本来源 |
+| `versionName` | `1.0.5`（`appVersionName`） | 单一版本来源 |
 
 `namespace` 与 `applicationId` 不一致是有意保留的历史结果，**不要为了统一而改名**：改 `applicationId` 会让所有已安装用户无法覆盖升级。
 `app/src/standardDebug/` 与 `app/src/androidTestStandardDebug/` 是已删除 flavor 的遗留目录，现已清空并删除：其中
@@ -125,7 +125,7 @@ GitHub Actions 工作流（`.github/workflows/`）：
 
 1. 修改 `app/build.gradle.kts` 的 `appVersionName`。
 2. 在 `CHANGELOG.md` 顶部加入同名条目（英文在前、简体中文在后、含验证行）；`tools/release_notes.py` 会提取它作为 Release 正文，缺失、为空或重复都会使工作流失败。
-3. 提交并推送匹配标签（`v1.0.4` 正式版，`v1.0.4-test.1` 为预发布）。本地未推送的标签不会触发构建。
+3. 提交并推送匹配标签（`v1.0.5` 正式版，`v1.0.5-test.1` 为预发布）。本地未推送的标签不会触发构建。
 4. 标签构建产出三个资产：`CTLink-<versionName>.apk`、`SHA256SUMS.txt`、`signing-certificate.txt`；下载后先核对哈希与证书指纹。
 5. 手动在分支上运行 `Signed APK` 只上传构建产物，不创建 Release；已存在的 Release 资产不会被覆盖，发新版请递增版本。
 

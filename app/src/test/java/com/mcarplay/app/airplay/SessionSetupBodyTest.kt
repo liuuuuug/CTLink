@@ -175,4 +175,36 @@ class SessionSetupBodyTest {
         assertFalse(features.contains("hevc"))
         assertFalse(features.contains("iAPChannel"))
     }
+
+    /** 自动重试只允许改 macAddress：sessionUUID 等差量必须逐字节一致，排除多变量干扰。 */
+    @Test
+    fun autoRetryReusesEveryFieldExceptMacAddress() {
+        val c = client()
+        val first =
+            BinaryPlist.parse(
+                c.buildSessionSetupBody(
+                    "10:C1:97:1A:C7:44",
+                    35449,
+                    macAddress = "c2:11:22:33:44:55",
+                    sessionUuid = "11111111-2222-3333-4444-555555555555",
+                    sessionCorrelationUuid = "66666666-7777-8888-9999-AAAAAAAAAAAA",
+                ),
+            ) as Map<*, *>
+        val second =
+            BinaryPlist.parse(
+                c.buildSessionSetupBody(
+                    "10:C1:97:1A:C7:44",
+                    35449,
+                    macAddress = "aa:bb:cc:dd:ee:ff",
+                    sessionUuid = "11111111-2222-3333-4444-555555555555",
+                    sessionCorrelationUuid = "66666666-7777-8888-9999-AAAAAAAAAAAA",
+                ),
+            ) as Map<*, *>
+        assertEquals("c2:11:22:33:44:55", first["macAddress"])
+        assertEquals("aa:bb:cc:dd:ee:ff", second["macAddress"])
+        assertEquals("11111111-2222-3333-4444-555555555555", second["sessionUUID"])
+        assertEquals("66666666-7777-8888-9999-AAAAAAAAAAAA", second["sessionCorrelationUUID"])
+        val differing = first.keys.filter { it != "macAddress" && first[it] != second[it] }
+        assertEquals(emptyList<String>(), differing)
+    }
 }

@@ -3,6 +3,26 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.5] - 2026-12-31
+
+> **v1.0.5：SETUP 500 自动重试 `macAddress` 候选，移除主页手填 Wi-Fi 地址入口。** v1.0.4 要求用户到系统设置里翻出车机热点上的本机 Wi-Fi MAC 再手填，普通用户根本找不到、也太复杂。本版把这一步收回 App 自动完成：SETUP 返回 500 时按「手动值（旧版保存过才有）→ 接口硬件地址 → sysfs → EUI-64 反推 → 占位值」的候选顺序自动换 `macAddress` 重发，只改这一个字段，同一轮连接内 `sessionUUID` 等其余字段保持不变；主页的「本机 Wi-Fi 地址（AirPlay）」行与弹窗整体移除。不改 iAP2 / 蓝牙身份逻辑，不改 Pair-Setup / Pair-Verify，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **自动重试（用户零操作）**：`WifiMacResolver.candidates()` 给出有序去重候选链，末位恒为占位值 `aa:bb:cc:dd:ee:ff`；仅对已登记上报 Wi-Fi MAC 的车机启用候选链，且只有 CT5 A2LL 在 SETUP 返回 500 时继续换下一个候选重发（其余车机行为不变）。每次尝试都写日志：候选序号、`macAddress` 来源、SETUP 应答与完整失败诊断。
+- **单变量保证**：同一轮连接内多次 SETUP 复用同一个 `sessionUUID` / `sessionCorrelationUUID`（`buildSessionSetupBody` 新增可选参数），除 `macAddress` 外报文逐字节一致，避免多变量同时变化无法归因。
+- **移除手填入口**：主页「本机 Wi-Fi 地址（AirPlay）」行、`WifiIdentityDialog` 与相关字符串/布局删除；`WifiIdentity` 仅保留读取旧版本保存的值，仍作为候选链第一位生效。`SETUP_FAILED` 诊断与 CT5 REAL_WIFI_MAC 开关文案同步改为自动重试语义。
+- **验证**：`spotlessCheck`、`:app:testDebugUnitTest`（含 `WifiMacResolverTest` 候选链用例、`SessionSetupBodyTest` 重试仅改 `macAddress` 用例）、`:app:lintDebug`、`:app:assembleDebug`、`:app:assembleRelease`、`:app:assembleDebugAndroidTest` 全部通过。
+- **兼容与升级**：签名密钥沿用 `ctlink`，可从 `v1.0.0` / `v1.0.1` / `v1.0.2` / `v1.0.3` / `v1.0.4` 直接覆盖升级。
+
+### English
+- **Automatic retry, zero user action:** `WifiMacResolver.candidates()` returns an ordered, de-duplicated candidate chain that always ends with the placeholder `aa:bb:cc:dd:ee:ff`. The chain is used only for receivers registered to report the Wi-Fi MAC, and only a CT5 A2LL keeps retrying with the next candidate when SETUP returns 500 (other receivers are unchanged). Every attempt logs the candidate index, the `macAddress` source, the SETUP response and the full failure diagnostics.
+- **Single-variable guarantee:** repeated SETUPs within one connection reuse the same `sessionUUID` / `sessionCorrelationUUID` (new optional parameters on `buildSessionSetupBody`), so the body is byte-identical except for `macAddress`.
+- **Manual entry removed:** the home "Phone Wi-Fi address (AirPlay)" row, `WifiIdentityDialog` and the related strings/layout are gone; `WifiIdentity` only reads a value saved by an older version and still uses it as the first candidate. The `SETUP_FAILED` diagnostics and the CT5 REAL_WIFI_MAC switch text now describe the automatic retry.
+- **Validation:** `spotlessCheck`, `:app:testDebugUnitTest` (including the candidate-chain cases in `WifiMacResolverTest` and the only-`macAddress`-changes case in `SessionSetupBodyTest`), `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:assembleDebugAndroidTest` all pass.
+- **Compatibility and upgrade:** same `ctlink` signing key; upgrades in place from `v1.0.0` / `v1.0.1` / `v1.0.2` / `v1.0.3` / `v1.0.4`.
+
+**Full Changelog**: https://github.com/liuuuuug/CTLink/compare/v1.0.4...v1.0.5
+
 ## [v1.0.4] - 2026-12-31
 
 > **v1.0.4：AirPlay SETUP 本机 Wi-Fi 地址可手动填写 + CT5 REAL_WIFI_MAC 单变量实验。** 针对 CT5（AirTunes/450.14.1）在 Pair-Setup / Pair-Verify 均通过后仍对初始 SETUP 回 `RTSP/1.0 500`、且日志显示 `macAddress` 只能由链路本地 IPv6（EUI-64）反推的问题：在「连接准备」新增「本机 Wi-Fi 地址（AirPlay）」手填入口，填写后优先作为 SETUP 的 `macAddress`；设置页新增默认关闭的 CT5 REAL_WIFI_MAC 单变量开关。不改 iAP2 / 蓝牙身份逻辑，不改 Pair-Setup / Pair-Verify，不新增或改变实车兼容性结论。

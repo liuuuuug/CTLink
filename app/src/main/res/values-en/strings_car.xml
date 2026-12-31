@@ -12,8 +12,8 @@
     <string name="sf_chery_disable_bt_off">Off: keep Chery head unit Bluetooth on (applies on the next connection)</string>
     <string name="sf_transcode_mismatch_on">On: transcode immediately on size mismatch (applies on the next connection)</string>
     <string name="sf_transcode_mismatch_off">Off: transcode only on a key-frame storm or a clearly wider source (applies on the next connection)</string>
-    <string name="sf_ct5_real_wifi_mac_on">On: CT5 REAL_WIFI_MAC probe (SETUP uses a real Wi-Fi MAC only; applies on the next connection)</string>
-    <string name="sf_ct5_real_wifi_mac_off">Off: CT5 returns to automatic Wi-Fi MAC resolution (applies on the next connection)</string>
+    <string name="sf_ct5_real_wifi_mac_on">On: CT5 REAL_WIFI_MAC probe (SETUP uses real sources only and retries the next candidate on 500; applies on the next connection)</string>
+    <string name="sf_ct5_real_wifi_mac_off">Off: CT5 returns to automatic Wi-Fi MAC resolution (including the EUI-64 derivation; applies on the next connection)</string>
     <string name="sf_ct5_video_only_on">On: CT5 video-only SETUP probe (applies on the next connection)</string>
     <string name="sf_ct5_video_only_off">Off: CT5 initial SETUP advertises full capabilities (applies on the next connection)</string>
     <string name="sf_scale_running">Applies on the next connection; the current one runs at %1$d%%</string>
