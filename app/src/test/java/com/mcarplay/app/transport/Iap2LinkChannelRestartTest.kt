@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CopyOnWriteArrayList
 
 class Iap2LinkChannelRestartTest {
     @Test(timeout = 5_000)
@@ -49,6 +50,52 @@ class Iap2LinkChannelRestartTest {
             phoneChannel.close()
             accessoryChannel.close()
         }
+    }
+
+    /**
+     * 2026-12-31 实车日志（Xiaomi 24129PN74C）：CT5 在 0x4300 后只发 1Hz FF55 marker、不发 SYN，
+     * 手机必须回 marker+SYN 请求重开链路，否则 0x4301 永不到达、AirPlay SETUP 回 500。
+     * 回归：通道构造参数 renegotiateOnPeerMarker 曾被 apply 内的引擎同名属性遮蔽成自赋值，
+     * 引擎侧恒为 false，marker 只被计数、从不进入重协商。
+     */
+    @Test(timeout = 15_000)
+    fun channelParameterEnablesPeerMarkerRenegotiation() {
+        val pair = InMemoryStreamPair()
+        val logs = CopyOnWriteArrayList<String>()
+        val phone =
+            Iap2LinkChannel(
+                pair.sideA,
+                name = "phone-marker",
+                renegotiateOnPeerMarker = true,
+                log = { logs += it },
+            )
+        val accessory = Iap2LinkChannel(pair.sideB, name = "accessory-marker")
+        try {
+            assertTrue(phone.awaitReady(5_000))
+            assertTrue(accessory.awaitReady(5_000))
+            pair.sideB.write(Iap2LinkEngine.MARKER)
+            Thread.sleep(150)
+            pair.sideB.write(Iap2LinkEngine.MARKER)
+            assertTrue(
+                "通道构造参数 renegotiateOnPeerMarker=true 必须传到引擎：连发 marker 后应回 marker+SYN",
+                waitUntil { logs.any { it.contains("对端要求重建") } },
+            )
+        } finally {
+            phone.close()
+            accessory.close()
+        }
+    }
+
+    private fun waitUntil(
+        timeoutMillis: Long = 3_000,
+        condition: () -> Boolean,
+    ): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMillis
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return true
+            Thread.sleep(20)
+        }
+        return condition()
     }
 
     /** Construct a marker + SYN frame with a changed sequence and repaired header checksum. */

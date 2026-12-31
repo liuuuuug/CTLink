@@ -32,7 +32,10 @@ class Iap2LinkChannel(
             maxOutgoing = initialMaxOutgoing,
             waitForPeerMarker = waitForPeerMarker,
         ).apply {
-            this.renegotiateOnPeerMarker = renegotiateOnPeerMarker
+            // 必须显式限定外层参数：apply 内隐式 this 是引擎，裸写 renegotiateOnPeerMarker
+            // 会被解析成引擎自己的同名属性（默认 false），变成自赋值，导致通道开关从未生效——
+            // CT5 在 0x4300 后连发 1Hz FF55 marker 时永远不会回 marker+SYN，0x4301 永不到达。
+            this.renegotiateOnPeerMarker = this@Iap2LinkChannel.renegotiateOnPeerMarker
         }
     private val lock = Object()
     private val controls = LinkedBlockingQueue<Iap2LinkEngine.Event.Control>()
