@@ -68,11 +68,20 @@ internal fun Iap2LinkChannel.runSenderSession(
     onObservation: (ReceiverObservation?, Boolean) -> Unit = { _, _ -> },
     unverifiedInvitePending: () -> Boolean = { false },
 ) {
+    // 铁律：未获取到本机真实蓝牙 MAC 时绝不构造会话，避免把占位值写进
+    // 0x4300 / 0x4E0E / mDNS TXT id / AirPlay deviceID（车机只会静默拒绝）。
+    val bluetoothMac = resolveBluetoothMac(context, log)
+    if (PhoneIdentity.isPlaceholder(bluetoothMac)) {
+        val reason = "IDENTITY: 未获取到本机真实蓝牙 MAC，已阻断连接；请在「连接准备 → 本机蓝牙地址」手动填写"
+        log("BT: ⚠ $reason")
+        onPreEndpointFailure(reason, peerAddress)
+        return
+    }
     val session =
         Iap2SenderSession(
             this,
             { line -> log(line) },
-            resolveBluetoothMac(context, log),
+            bluetoothMac,
             DeviceIdentity.deviceName(context),
             { wifi -> if (ReceiverDetectionRuntime.isCurrent(observation)) onWifiCredentials(wifi.copy(observation = observation)) },
             { update ->
@@ -181,9 +190,10 @@ private fun resolveBluetoothMac(
     val mac = resolved.mac
     val source = resolved.source
     if (PhoneIdentity.isPlaceholder(mac)) {
-        // 铁律：Android 占位值绝不能作为协议身份下发，也不得回退到任何写死的设备地址。
+        // 铁律：Android 占位值绝不能作为协议身份下发，也不得回退到任何写死的设备地址；
+        // 调用方 runSenderSession 会据此阻断会话创建，而不是继续发帧。
         log(
-            "BT: ⚠ 未获取到本机真实蓝牙 MAC（${PhoneIdentity.PLACEHOLDER_MAC}）——不使用任何写死地址；" +
+            "BT: ⚠ 未获取到本机真实蓝牙 MAC（${PhoneIdentity.PLACEHOLDER_MAC}）——不使用任何写死地址，阻断本轮连接；" +
                 "请在「连接准备 → 本机蓝牙地址」手动填写本机真实蓝牙 MAC",
         )
         return PhoneIdentity.PLACEHOLDER_MAC

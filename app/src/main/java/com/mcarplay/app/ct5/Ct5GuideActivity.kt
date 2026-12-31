@@ -50,7 +50,7 @@ class Ct5GuideActivity : AppCompatActivity() {
         }
 
         root.addView(header("CT5 · 小米 CarWith 桥接自检"))
-        root.addView(body("适用：2024/2025 全新凯迪拉克 CT5（33 英寸 9K 屏，General Motors A2LL）"))
+        root.addView(body("适用范围：仅支持 2024/2025 全新凯迪拉克 CT5（33 英寸 9K 屏，General Motors A2LL）；其他车型、车机固件或品牌未经验证，需单独适配。"))
         root.addView(body("机型：${if (XiaomiHyperOsGuide.isXiaomi()) "检测到小米/Redmi 手机" else "非小米机型，请按 HyperOS 步骤逐项确认"}"))
 
         val checks = XiaomiHyperOsGuide.checks(this)

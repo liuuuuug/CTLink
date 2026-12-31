@@ -32,7 +32,7 @@
     <string name="ma_disconnect">断开</string>
     <string name="ma_request_permission">请求授权</string>
     <string name="ma_bt_address_title">请填写本机真实蓝牙地址</string>
-    <string name="ma_bt_address_body">Android 不允许普通应用直接读取手机的真实蓝牙地址。WinPlay 等接收端会核对这个地址，用系统占位地址时会拒绝连接或不发邀请。\n\n请在手机「设置 → 我的设备 → 全部参数与信息」或「状态信息」中查到「蓝牙地址」后填写一次，之后会自动保存复用。</string>
+    <string name="ma_bt_address_body">Android 不允许普通应用直接读取手机的真实蓝牙地址。CT5（GM A2LL）车机会核对这个地址；地址不对或未填写时不下发 0x4301 热点与端点信息，连接会停在等待车机阶段。\n\n每台手机都需填写「本机」真实蓝牙地址，不能沿用旧手机或他人的地址：在「设置 → 我的设备 → 全部参数与信息」或「状态信息」中查到「蓝牙地址」后填写一次，之后自动保存复用。\n\n首次连接或更换手机时，还需在车机端删除旧手机配对，进入「移动设备 → 添加新设备 → Apple CarPlay（无线）」完成新手机的蓝牙配对与授权。</string>
     <string name="ma_enter_manually">手动填写</string>
     <string name="ma_background_title">需要允许「后台弹出界面」</string>
     <string name="ma_background_body">CarPlay 会话建立时 mcarplay 通常已在系统 WLAN 设置之后，此时需要从后台打开 CarWith。小米未授权时系统会静默拒绝，车机将没有画面。\n\n请在权限页把「后台弹出界面」设为允许，返回后重新点「启动连接」。</string>

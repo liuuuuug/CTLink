@@ -47,9 +47,10 @@ object PhoneIdentity {
         context: Context,
         forceRetry: Boolean = false,
     ): Resolved {
-        cached?.takeIf { it.source != Source.NONE }?.let { return it }
+        // forceRetry 时跳过缓存重新核实（例如系统权限刚授予或外部身份已变化）
+        if (!forceRetry) cached?.takeIf { it.source != Source.NONE }?.let { return it }
         synchronized(this) {
-            cached?.takeIf { it.source != Source.NONE }?.let { return it }
+            if (!forceRetry) cached?.takeIf { it.source != Source.NONE }?.let { return it }
 
             // ① 用户主动填写的值最优先（换机 / 特殊机型的逃生口）。
             manualMac(context)?.let { return Resolved(it, Source.MANUAL).also { cached = it } }

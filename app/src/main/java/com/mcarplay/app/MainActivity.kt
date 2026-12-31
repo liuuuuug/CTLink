@@ -598,12 +598,15 @@ class MainActivity : AppCompatActivity() {
             message = getString(R.string.ma_bt_address_body),
             actions =
                 listOf(
-                    DarkMessageDialog.Action(getString(R.string.action_connect_anyway)) { continueAfterBtIdentityCheck() },
+                    DarkMessageDialog.Action(getString(R.string.action_cancel)) {
+                        log("IDENTITY: 用户取消连接——本机蓝牙地址未填写，未发出任何协议身份")
+                    },
                     DarkMessageDialog.Action(getString(R.string.ma_enter_manually), DarkMessageDialog.Emphasis.PRIMARY) {
                         BtIdentityDialog.show(this) {
                             updateReadyRow()
-                            // 填好后接着走原来的连接流程；清除或未保存时不自动连接
-                            if (DeviceIdentity.peek(this).source != DeviceIdentity.Source.NONE) continueAfterBtIdentityCheck()
+                            // 必须用 resolve（会重新解析并刷新缓存）：setManualMac 会 resetCache，
+                            // peek 只读缓存，填完瞬间必然仍是 NONE。
+                            if (DeviceIdentity.resolve(this).source != DeviceIdentity.Source.NONE) continueAfterBtIdentityCheck()
                         }
                     },
                 ),

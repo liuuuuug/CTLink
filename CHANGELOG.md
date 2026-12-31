@@ -3,6 +3,26 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.3] - 2026-12-31
+
+> **v1.0.3：明确支持范围 + 身份解析加固。** 承接 v1.0.2 移除硬编码蓝牙 MAC，进一步限定实车支持范围、完善首次连接引导，并堵住「未填 MAC 时仍下发占位地址」与「填完 MAC 不自动续连」两个逻辑漏洞。不改 iAP2 / AirPlay 协议时序，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **支持范围**：中英 README、CT5 向导与引导文案明确仅支持 Cadillac CT5（GM A2LL）+ 小米 HyperOS + CarWith；其他车型（含 CT6 O1SL_2）、车机固件与品牌未经验证需单独适配；每台手机须填写自己的真实蓝牙 MAC，换机需在车机端删旧配对并重新授权无线 CarPlay。顺带修正遗留的「WinPlay」表述。
+- **身份加固**：未填真实 MAC 时不再提供「仍然连接」，避免把 `02:00:00:00:00:00` 写入 `0x4300` / `0x4E0E` / mDNS `TXT id` / AirPlay `deviceID`；`BtSession` 在构造会话前直接阻断并提示填写。
+- **首次连接修复**：填写 MAC 后改用 `resolve()` 刷新缓存再续连（此前 `peek()` 命中旧缓存导致不会自动续连）；`PhoneIdentity.resolve(forceRetry = true)` 真正跳过缓存，新增回归单测。
+- **验证**：`spotlessCheck`、`testDebugUnitTest`、Python 工具测试全部通过；全仓库与产物无具体设备 MAC 常量残留。
+- **兼容与升级**：签名密钥沿用 `ctlink`，可从 `v1.0.0` / `v1.0.1` / `v1.0.2` 直接覆盖升级。
+
+### English
+- **Supported scope:** READMEs, CT5 guide and onboarding strings now state that only the Cadillac CT5 (GM A2LL) with Xiaomi HyperOS and CarWith is verified; other models (including CT6 O1SL_2), head-unit firmware and brands are unsupported without per-model adaptation. Each phone must enter its own real Bluetooth MAC and re-pair on the head unit when switching phones. Fixed a stale "WinPlay" reference.
+- **Identity hardening:** removed "connect anyway" when no real MAC is available, so `02:00:00:00:00:00` is never written into `0x4300` / `0x4E0E` / mDNS `TXT id` / AirPlay `deviceID`; `BtSession` blocks session creation with guidance instead.
+- **First-connection fix:** after entering a MAC, `resolve()` refreshes the cache before resuming (the previous `peek()` returned a stale cache and never resumed); `PhoneIdentity.resolve(forceRetry = true)` now actually bypasses the cache, with a regression test.
+- **Validation:** `spotlessCheck`, `testDebugUnitTest` and Python tool tests pass; no concrete device MAC constant remains in source or build outputs.
+- **Compatibility and upgrade:** same `ctlink` signing key; upgrades in place from `v1.0.0` / `v1.0.1` / `v1.0.2`.
+
+**Full Changelog**: https://github.com/liuuuuug/CTLink/compare/v1.0.2...v1.0.3
+
 ## [v1.0.2] - 2026-12-31
 
 > **v1.0.2：移除硬编码蓝牙 MAC。** 删除内置的旧手机真实蓝牙地址默认值；解析不到本机真实蓝牙 MAC 时不再回退到任何写死地址，而是提示用户在「连接准备 → 本机蓝牙地址」手动填写。不改 iAP2 / AirPlay 协议逻辑，不新增或改变实车兼容性结论。

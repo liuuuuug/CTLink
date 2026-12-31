@@ -11,6 +11,19 @@ Cadillac CT5 OEM head unit. It is not affiliated with, endorsed by, or an offici
 > This is an experimental project. Only the single vehicle / phone combination listed below has been verified; do not
 > assume other models, head-unit firmware versions or phones work.
 
+## Supported scope
+
+CTLink is **not** a universal CarPlay bridge. Only this combination has been verified:
+
+- **Head unit:** 2024 Cadillac CT5 OEM head unit (General Motors **A2LL**, 33-inch curved display).
+- **Phone:** Xiaomi / Redmi on HyperOS with CarWith installed.
+- **First-time setup:** enter **this phone's own** real Bluetooth MAC in the app, then pair and authorize this phone in
+  the head unit's wireless CarPlay menu (remove the old phone first when switching phones).
+
+Other vehicles — including other Cadillac models such as CT6 (O1SL_2) — other head-unit firmware versions, and other
+phone brands are **not supported**; they typically fail at `0x4300`/`0x4301` or AirPlay `SETUP`. Adding another head unit
+requires real-vehicle logs and a dedicated compatibility profile; see [Reporting problems](#reporting-problems).
+
 ## Goals
 
 - Connect an Android phone to a Cadillac CT5 OEM head unit over wireless CarPlay.
@@ -69,7 +82,7 @@ other vehicle.
 
 ## Features and status
 
-**Status:** experimental, current release `v1.0.2`.
+**Status:** experimental, current release `v1.0.3`.
 
 | Feature | Status |
 | --- | --- |
@@ -99,8 +112,11 @@ other vehicle.
 
 ### Connection and network notes
 
-- **Local Bluetooth address:** Android 11+ does not allow reading the real MAC address. Copy this phone's Bluetooth
-  address from system settings and enter it in the app, otherwise the CT5 cannot complete `0x4301` endpoint setup.
+- **Local Bluetooth address:** Android 11+ does not allow reading the real MAC address. Copy **this phone's** Bluetooth
+  address from system settings and enter it in the app; do not reuse an old phone's or someone else's address. Otherwise
+  the CT5 will not acknowledge `0x4300` or deliver `0x4301` endpoint information. When switching phones, first remove
+  the old phone from the head unit, then pair and authorize the new phone under Mobile devices → Add new device → Apple
+  CarPlay (Wireless).
 - **Wi-Fi:** the app joins the head unit hotspot through an app-private network request (confirm the system dialog).
   **Do not keep the phone manually connected** to the head unit's internet-less hotspot: manual connection can cut the
   phone off from the internet. Projection traffic stays on the local link; public traffic keeps using mobile data.
