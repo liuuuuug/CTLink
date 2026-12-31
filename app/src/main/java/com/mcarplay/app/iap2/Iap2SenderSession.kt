@@ -63,10 +63,10 @@ class Iap2SenderSession(
     /**
      * 本机真实蓝牙 MAC（0x4300/0x4E0E 的传输标识与 _carplay-ctrl 广播的 id；真车会校验）。
      *
-     * 默认取 [PhoneIdentity] 中已确认的真实地址，不再回退到 Android 占位值——
-     * 占位值会让车机按 TXT id 永远不邀请我们，0x4301 永不到达。
+     * 默认值仅用于单测；真实连接必须由调用方传入 [PhoneIdentity] 解析出的本机地址。
+     * 绝不内置任何具体设备地址：占位值会让车机按 TXT id 永远不邀请我们，0x4301 永不到达。
      */
-    private val bluetoothMac: String = PhoneIdentity.CONFIRMED_BLUETOOTH_MAC,
+    private val bluetoothMac: String = PhoneIdentity.PLACEHOLDER_MAC,
     /** 本机蓝牙名（0x4E09 设备信息）。 */
     private val deviceName: String = "iPhone",
     /**

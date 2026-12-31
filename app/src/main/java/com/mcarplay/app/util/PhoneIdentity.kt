@@ -23,14 +23,6 @@ import android.provider.Settings
 object PhoneIdentity {
     const val PLACEHOLDER_MAC = "02:00:00:00:00:00"
 
-    /**
-     * 现场已交叉确认的真实蓝牙 MAC（与 RFCOMM 对端核对过）。
-     *
-     * 这是默认值，换机时可调用 [setConfirmedMac] 改写；任何来源的系统占位值
-     * 都不能覆盖它。
-     */
-    const val CONFIRMED_BLUETOOTH_MAC = "88:2F:92:C8:AE:4E"
-
     private val MAC_REGEX = Regex("([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}")
 
     enum class Source { CONFIRMED, SETTINGS, MANUAL, REMEMBERED, NONE }
@@ -86,16 +78,13 @@ object PhoneIdentity {
 
     fun manualMac(context: Context): String? = runCatching { prefs(context).getString(KEY_MANUAL, null) }.getOrNull()?.let(::normalizeMac)
 
-    /**
-     * 已确认真实地址。未被改写过时返回内置默认值；被显式清除后返回 null，
-     * 此时才允许 [resolve] 回退到系统实时读取。
-     */
-    fun confirmedMac(context: Context): String? {
-        val stored = runCatching { prefs(context).getString(KEY_CONFIRMED, null) }.getOrNull()
-        return if (stored == null) CONFIRMED_BLUETOOTH_MAC else normalizeMac(stored)
-    }
+    /** 已确认真实地址；未显式保存过时返回 null，绝不回退到任何写死的设备地址。 */
+    fun confirmedMac(context: Context): String? =
+        runCatching { prefs(context).getString(KEY_CONFIRMED, null) }
+            .getOrNull()
+            ?.let(::normalizeMac)
 
-    /** 改写已确认真实地址（换机）；传 null 清除，使系统实时读取重新生效。 */
+    /** 保存已确认真实地址；传 null 清除，使系统实时读取重新生效。 */
     fun setConfirmedMac(
         context: Context,
         input: String?,

@@ -28,8 +28,7 @@ class DeviceIdentityTest {
     }
 
     @Test
-    fun confirmedRealMacIsFixedAndNeverThePlaceholder() {
-        assertEquals("88:2F:92:C8:AE:4E", PhoneIdentity.CONFIRMED_BLUETOOTH_MAC)
+    fun placeholderIsNeverAConfirmedMac() {
         assertNull(PhoneIdentity.normalizeMac(PhoneIdentity.PLACEHOLDER_MAC))
         assertTrue(PhoneIdentity.isPlaceholder(PhoneIdentity.PLACEHOLDER_MAC))
     }

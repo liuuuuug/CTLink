@@ -178,16 +178,15 @@ private fun resolveBluetoothMac(
     log: (String) -> Unit,
 ): String {
     val resolved = PhoneIdentity.resolve(context, forceRetry = true)
-    var mac = resolved.mac
-    var source = resolved.source
+    val mac = resolved.mac
+    val source = resolved.source
     if (PhoneIdentity.isPlaceholder(mac)) {
-        // 铁律：Android 占位值绝不能作为协议身份下发。回退到已确认的真实地址。
+        // 铁律：Android 占位值绝不能作为协议身份下发，也不得回退到任何写死的设备地址。
         log(
-            "BT: ⚠ 系统返回占位 MAC——按 PhoneIdentity 铁律回退到已确认真实地址 " +
-                "${PhoneIdentity.CONFIRMED_BLUETOOTH_MAC}，不接受 ${PhoneIdentity.PLACEHOLDER_MAC}",
+            "BT: ⚠ 未获取到本机真实蓝牙 MAC（${PhoneIdentity.PLACEHOLDER_MAC}）——不使用任何写死地址；" +
+                "请在「连接准备 → 本机蓝牙地址」手动填写本机真实蓝牙 MAC",
         )
-        mac = PhoneIdentity.CONFIRMED_BLUETOOTH_MAC
-        source = PhoneIdentity.Source.CONFIRMED
+        return PhoneIdentity.PLACEHOLDER_MAC
     }
     log(
         "BT: 本机蓝牙 MAC=$mac 来源=$source" +
