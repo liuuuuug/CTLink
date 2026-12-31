@@ -4,11 +4,11 @@
 
 旧的多车型实施计划已归档到 [`docs/history/mcarplay-implementation-plan.md`](docs/history/mcarplay-implementation-plan.md)，其中的 PR 编号、分支和台架流程属于上游 `wangxso/mcarplay`，不再作为本仓库的路线依据。
 
-## 1. 当前基线（v1.0.1）
+## 1. 当前基线（v1.0.2）
 
 | 项 | 状态 |
 | --- | --- |
-| 发布 | 当前发布 `v1.0.1`（2026-12-31，工程整理版，含 `assets/legal/` 许可文件）；初始正式版 `v1.0.0`（2026-12-31）；签名 APK 由 GitHub Actions 构建并发布到 `liuuuuug/CTLink` Release |
+| 发布 | 当前发布 `v1.0.2`（2026-12-31，移除硬编码蓝牙 MAC）；此前 `v1.0.1`（工程整理版，含 `assets/legal/` 许可文件）、`v1.0.0`（初始正式版）；签名 APK 由 GitHub Actions 构建并发布到 `liuuuuug/CTLink` Release |
 | 许可 | GPL-3.0-only；来源与第三方声明见 `NOTICE`、`THIRD_PARTY_NOTICES.md`、`docs/licenses/` |
 | 直接基线 | `liuuuuug/CT5-CarWith-Bridge` @ `0205884`，另有 `wangxso/mcarplay`（MIT）与 `ezn24/DroidCar`（GPL-3.0-or-later）来源 |
 | 实车验证 | 2024 款 Cadillac CT5 原厂车机（GM A2LL，1896×554）；HyperOS 4.0.5 / Android 17 手机连续投屏 5 分钟以上 |

@@ -3,6 +3,24 @@
 Release notes are listed newest first. English is followed by Simplified Chinese.
 Test releases are experimental and do not establish real-vehicle compatibility.
 
+## [v1.0.2] - 2026-12-31
+
+> **v1.0.2：移除硬编码蓝牙 MAC。** 删除内置的旧手机真实蓝牙地址默认值；解析不到本机真实蓝牙 MAC 时不再回退到任何写死地址，而是提示用户在「连接准备 → 本机蓝牙地址」手动填写。不改 iAP2 / AirPlay 协议逻辑，不新增或改变实车兼容性结论。
+
+### 简体中文
+- **移除硬编码 MAC**：删除 `PhoneIdentity.CONFIRMED_BLUETOOTH_MAC` 常量与 `Iap2SenderSession` 的单测默认值；`confirmedMac()` 未保存过时返回 `null`，`resolve()` 在只有占位值时返回占位，`BtSession` 记录提示并返回占位，不再使用任何具体设备地址。
+- **行为提示**：Android 11+ 读不到真实蓝牙 MAC，新手机首次使用需在「连接准备 → 本机蓝牙地址」手动填写本机 MAC；此前依赖内置默认值的旧手机升级后也需填写一次自己的 MAC。
+- **验证**：`spotlessCheck`、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`、`:app:assembleRelease`、`:app:assembleDebugAndroidTest` 全部通过；`tools` Python 测试 101 项通过；全仓库源码与文档已无具体设备 MAC 常量残留。
+- **兼容与升级**：签名密钥沿用 `ctlink`，可从 `v1.0.0` / `v1.0.1` 直接覆盖升级。
+
+### English
+- **Hardcoded MAC removed:** deleted `PhoneIdentity.CONFIRMED_BLUETOOTH_MAC` and the test-only default in `Iap2SenderSession`; `confirmedMac()` returns `null` when nothing was saved, `resolve()` keeps the placeholder when that is all the system returns, and `BtSession` logs the guidance and returns the placeholder instead of any baked-in address.
+- **User action:** Android 11+ hides the real Bluetooth MAC, so a new phone must enter its own address under "连接准备 → 本机蓝牙地址" once; existing installs that relied on the built-in default must also enter their own MAC once after upgrading.
+- **Validation:** `spotlessCheck`, `:app:testDebugUnitTest`, `:app:lintDebug`, `:app:assembleDebug`, `:app:assembleRelease` and `:app:assembleDebugAndroidTest` all pass; 101 Python tool tests pass; no concrete device MAC constant remains in source or docs.
+- **Compatibility and upgrade:** same `ctlink` signing key; upgrades in place from `v1.0.0` / `v1.0.1`.
+
+**Full Changelog**: https://github.com/liuuuuug/CTLink/compare/v1.0.1...v1.0.2
+
 ## [v1.0.1] - 2026-12-31
 
 > **v1.0.1 工程整理版**：在 v1.0.0 基础上只做文档、构建与 CI 整理；已验证的连接链路（iAP2 配对、Wi-Fi / AirPlay 建立与恢复、CarWith / CarLife 通道）源码逻辑零改动。本条目仅标识发布产物，不新增或改变实车兼容性结论。
