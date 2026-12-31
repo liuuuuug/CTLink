@@ -75,7 +75,7 @@ an official logo of any of the above rights holders. Full details in
 | Spotless | 7.2.1 | Apache-2.0 |
 | ktlint (via Spotless) | 1.3.1 | MIT | no bundled text; see https://github.com/pinterest/ktlint/blob/master/LICENSE |
 | Python `cryptography` (`tools/requirements.txt`, diagnostic probe only, not an Android runtime dependency) | 50.0.2 | Apache-2.0 OR BSD-3-Clause | no bundled text; see https://github.com/pyca/cryptography/blob/main/LICENSE |
-| Python `tzdata` (not declared in `tools/requirements.txt`; needed on Windows for `tools/compare_diagnostics.py` `zoneinfo`) | current | Apache-2.0 | no bundled text; see https://github.com/python/tzdata/blob/main/LICENSE_APACHE |
+| Python `tzdata` (declared in `tools/requirements.txt` with a Windows-only platform marker; needed by `tools/compare_diagnostics.py` `zoneinfo`) | 2026.6 | Apache-2.0 | no bundled text; see https://github.com/python/tzdata/blob/main/LICENSE_APACHE |
 
 Transitive dependencies are resolved by Gradle. To inspect the complete
 resolved graph before a release, run:

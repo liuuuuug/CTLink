@@ -75,7 +75,6 @@ jobs:
           name: check-reports-${{ github.run_number }}
           path: |
             app/build/reports/tests/testDebugUnitTest/
-            app/build/reports/tests/testDebugUnitTest/
             app/build/reports/lint-results-debug.*
           if-no-files-found: ignore
           retention-days: 14

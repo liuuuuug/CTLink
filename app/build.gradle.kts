@@ -115,16 +115,16 @@ android {
 
     buildTypes {
         release {
-            // **不做代码混淆**：本项目依赖反射（SystemProperties、Shizuku API）与
-            // 自定义 AIDL，R8 需要额外 keep 规则；首版先保证可运行，混淆留待后续。
+            // **不做代码混淆**：本项目依赖反射（SystemProperties）等运行时查找，
+            // R8 需要额外 keep 规则；首版先保证可运行，混淆留待后续。
             isMinifyEnabled = false
             isShrinkResources = false
             signingConfig = signingConfigs.getByName(if (hasReleaseKeystore) "release" else "debug")
         }
         debug {
             // **不要加 applicationIdSuffix**：本项目 debug 包就是日常使用的包——
-            // Shizuku 授权是按包名授予的，改包名会要求重新授权；AGENTS.md 里的
-            // `run-as com.mcarplay.app` 调试链路也会一起失效。
+            // 改包名会割裂已安装数据并使 `run-as com.ct5carwith.bridge` 调试链路
+            // 失效；发版前请保持 applicationId 不变。
             versionNameSuffix = "-debug"
         }
     }

@@ -84,8 +84,8 @@ repository root:
 - `./gradlew spotlessApply` formats Kotlin and `*.gradle.kts`.
 - `./gradlew :app:updateLintBaseline` rebuilds `app/lint-baseline.xml`; do it only for intentional exemptions. Lint aborts on errors.
 - Python tests: `python3 -m venv .venv && .venv/bin/python -m pip install -r tools/requirements.txt`, then
-  `.venv/bin/python -m unittest discover -s tools -p 'test_*.py'` (on Windows also `pip install tzdata`, otherwise two
-  `compare_diagnostics` time-window tests fail).
+  `.venv/bin/python -m unittest discover -s tools -p 'test_*.py'` (`tzdata` is declared for Windows only via a
+  platform marker in `tools/requirements.txt`).
 - `adb install -r app/build/outputs/apk/debug/app-debug.apk` installs a debug build.
 - Local signed build: copy `keystore.properties.example` to `keystore.properties`, then
   `./gradlew -Pmcarplay.requireReleaseSigning=true :app:assembleRelease`.

@@ -76,7 +76,7 @@ object CarLifeLauncher {
     /**
      * CarWith 3.1.2 之前没有 `CarlifeAdbActivity`，正常无线连接页直接启动受签名权限
      * 保护的 [CARWITH_SERVICE]。root/ADB 身份可以执行同一 `startType=4`，但普通
-     * 应用和 uid 2000 的 Shizuku shell 都不行；因此这里只在确实拿到 uid 0 时请求。
+     * 应用和 uid 2000 的 adb shell 都不行；因此这里只在确实拿到 uid 0 时请求。
      */
     fun requestLegacyCarWithService(context: Context): EntryLaunchResult =
         try {

@@ -168,7 +168,7 @@ private fun Iap2SenderSession.toEaStopSender(): EaTimingShutdown.Sender =
  * 会话启动时解析真实蓝牙 MAC（0x4300 / 0x4E0E 用）。
  *
  * **必须 forceRetry**：`DeviceIdentity` 对解析失败有 10 秒静默窗口，而 BT 会话往往在
- * Shizuku 刚就绪的同一毫秒构造——首次解析（Shizuku 尚未 ready）失败后，10 秒内的所有
+ * 蓝牙底层刚就绪的同一毫秒构造——首次解析（底层尚未 ready）失败后，10 秒内的所有
  * 调用都直接返回占位 `02:00:00:00:00:00`。奥迪会拿 0x4300 的传输标识与 RFCOMM 对端
  * 核对，占位值导致它**静默丢弃**（链路层照常 ACK、CSM 层不再回应）。
  * 2026-10-19 奥迪 0.1.7 日志即此：整轮都是占位值，车机始终没下发 0x4301。

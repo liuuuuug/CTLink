@@ -35,8 +35,8 @@ devices "supported" until verified.
    python -m unittest discover -s tools -p 'test_*.py'
    ```
 
-   On Windows, install `tzdata` alongside `tools/requirements.txt` or two `compare_diagnostics` tests fail for
-   environment reasons.
+   On Windows, `tools/requirements.txt` already pulls `tzdata` through a platform marker, so the same
+   `pip install -r tools/requirements.txt` command is enough.
 5. For connection, diagnostics or UI changes, include redacted logs, a support-report excerpt or screenshots, plus the
    phone model, HyperOS / Android version, vehicle and head-unit firmware.
 
