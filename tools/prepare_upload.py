@@ -18,7 +18,7 @@ ROOT_FILES = {
     "gradle/wrapper/gradle-wrapper.jar",
 }
 SOURCE_TREES = (".github", "app/src", "gradle", "tools", "docs")
-SUFFIXES = {".md", ".txt", ".kt", ".kts", ".java", ".aidl", ".xml", ".py",
+SUFFIXES = {".md", ".txt", ".kt", ".kts", ".java", ".aidl", ".xml", ".py", ".sh",
             ".properties", ".yml", ".yaml", ".png", ".jpg", ".webp", ".svg", ".pro"}
 PRIVATE_KEY_MARKERS = (b"-----BEGIN PRIVATE KEY-----", b"-----BEGIN RSA PRIVATE KEY-----",
                        b"-----BEGIN EC PRIVATE KEY-----", b"-----BEGIN OPENSSH PRIVATE KEY-----")
