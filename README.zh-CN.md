@@ -1,23 +1,23 @@
 # CTLink
 
-Android → Cadillac CT5 原厂车机无线投屏桥接项目
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-一个基于多个开源项目进行二次开发的 Android 无线 CarPlay 桥接实验项目。
+Android → Cadillac CT5 原厂车机无线投屏桥接项目。
 
-本项目主要针对 Cadillac CT5 原厂车机进行协议适配、连接稳定性优化和显示兼容性开发。
+CTLink 是一个独立的社区项目：让 Android 手机（Xiaomi / HyperOS，经 CarWith 本地 CarLife 通道）以 CarPlay **手机端**身份连接
+无线 CarPlay 车机，并针对 Cadillac CT5 原厂车机进行协议适配、连接稳定性与显示兼容性开发。本项目与任何上游项目都不存在
+官方隶属关系。
 
-«本项目为独立社区开发项目，与任何上游项目不存在官方隶属关系。»
+> 本项目为实验性项目。目前只验证了下表中的单一车辆 / 手机组合，不代表其他车型、车机固件或手机可用。
 
 ## 项目目标
 
-- 实现 Android 手机与 Cadillac CT5 原厂车机无线连接。
-- 实现蓝牙 iAP2 连接及协议交互。
-- 实现 Wi-Fi 数据传输和 CarWith / CarLife 会话建立。
-- 实现手机导航画面在原厂车机上的显示，并支持触控与音频。
-- 优化首次连接流程；**不自动重连**，避免断开后循环重连。
-- 提高投屏会话稳定性，解决运行中断开问题。
-- 优化不同手机和车机分辨率下的画面适配。
-- 保留后续扩展其他车型和接收端的能力。
+- 实现 Android 手机与 Cadillac CT5 原厂车机之间的无线连接。
+- 完成蓝牙 iAP2 连接及协议交互。
+- 加入车机 Wi-Fi 网络并建立 CarWith / CarLife 会话。
+- 在车机上显示手机导航画面，并支持触控与声音。
+- 保持首次连接流程简单：**不自动重连**，断开后不会循环重连。
+- 提高投屏会话稳定性，优化不同手机与车机分辨率下的画面适配。
 
 ## 技术架构
 
@@ -26,10 +26,10 @@ Android Phone
      |
      | Bluetooth (iAP2 / RFCOMM)
      v
-Wi-Fi Transport (应用专属网络)
+Wi-Fi transport (app-private network)
      |
      v
-CarWith / CarLife + AirPlay 协议桥接
+CarWith / CarLife + AirPlay protocol bridge
      |
      v
 Video / Audio / HID
@@ -40,41 +40,33 @@ Cadillac CT5 OEM Head Unit
 
 ## 上游项目与致谢
 
-本项目基于以下开源项目的部分源代码进行二次开发：
+本项目基于以下开源项目二次开发：
 
-| 项目 | 原始仓库 | 原许可证 |
+| 项目 | 原始仓库 | 来源说明 |
 | --- | --- | --- |
-| mcarplay-ct5-source | https://github.com/liuuuuug/mcarplay-ct5-source | MIT |
-| mcarplay | https://github.com/wangxso/mcarplay | MIT |
-| DroidCar | https://github.com/ezn24/DroidCar | GPL-3.0-or-later |
+| CT5-CarWith-Bridge（直接基线，源码包名 `mcarplay-ct5-source`） | https://github.com/liuuuuug/CT5-CarWith-Bridge | 整树基线 @ `0205884`，来源沿革见 `NOTICE` |
+| mcarplay（及其上游 CarDeck） | https://github.com/wangxso/mcarplay | MIT |
+| DroidCar（融合协议实现） | https://github.com/ezn24/DroidCar | GPL-3.0-or-later（依 §13 并入后整体以 GPL-3.0-only 发布） |
 
-感谢原项目作者及开源社区的技术贡献。
-
-本项目保留相关上游版权声明，并按照适用的开源许可证发布。
-
-详细信息请参阅：
-
-- [LICENSE](LICENSE)
-- [NOTICE](NOTICE)
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- [DISCLAIMER.md](DISCLAIMER.md)
+感谢原项目作者及开源社区的技术贡献。上游版权声明与许可文本均已保留，详情见
+[LICENSE](LICENSE)、[NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [DISCLAIMER.md](DISCLAIMER.md)。
 
 ## 测试环境
 
 | 项目 | 测试环境 |
 | --- | --- |
-| 车辆 | 2024 款 Cadillac CT5（GM A2LL，车机版本 6.0，1896×554 曲面屏） |
+| 车辆 | 2024 款 Cadillac CT5（GM A2LL 车机，车机版本 6.0，1896×554 曲面屏） |
 | 手机 | Redmi Turbo 5 Pro |
 | Android | Android 17 |
 | 系统 | HyperOS 4.0.5 |
 | 车机端 | 原厂无线 CarPlay + CarWith / 百度 CarLife+ |
 
-以上为当前主要实车测试环境；其他基线测试组合见 [DISCLAIMER.md](DISCLAIMER.md)。
+这是目前唯一完成实车验证的组合；其他基线组合见 [DISCLAIMER.md](DISCLAIMER.md)。
 不代表已经兼容所有 CT5 配置、车机固件或其他车型。
 
 ## 当前功能与状态
 
-<badge>Experimental</badge>
+**状态：** 实验性项目，当前发布版本 `v1.0.0`。
 
 | 功能 | 当前状态 |
 | --- | --- |
@@ -84,15 +76,13 @@ Cadillac CT5 OEM Head Unit
 | 导航画面显示与触控 | 已实现，高德地图可点击 |
 | 视频传输 | 已实现，推荐两端 30 FPS |
 | 声音选择 | 连接时可选「开启声音」或「仅视频（更流畅）」 |
-| 长时间稳定运行 | 实车已验证连续投屏 5 分钟以上，仍在持续验证 |
+| 长时间连续投屏 | 实车已验证连续投屏 5 分钟以上，仍在持续验证 |
 | 自动重连 | **不启用**，断开后需手动重新连接 |
 | 界面 | 仅「连接」「设置」两页，含三档主题（跟随系统 / 白天 / 黑夜） |
 | 检查更新 | 固定读取 `liuuuuug/CTLink` 的 GitHub Releases |
 | 诊断日志 | 导出时可选脱敏版或未脱敏版；运行日志仅含本次启动 |
 
 ## 推荐配置（实车实测）
-
-为获得稳定流畅的投屏效果，建议按以下方式配置：
 
 1. **车机端屏幕校正**：车机进入 `设置 → 更多连接 → CarWith → 我的车 → 百度 CarLife+ → 投屏屏幕矫正`。
 2. **车机端帧率**：进入车机 CarWith 设置，将默认 **20 FPS 改为 30 FPS**。若屏幕标尺挡住选项，可先临时调整标尺。
@@ -104,10 +94,11 @@ Cadillac CT5 OEM Head Unit
 
 ### 连接与网络注意事项
 
-- **本机蓝牙地址**：Android 11+ 无法直接读取真实 MAC，需先到手机系统设置中复制本机蓝牙地址并填入软件，否则 CT5 无法完成 `0x4301` 端点适配。
-- **Wi-Fi 连接**：软件使用应用专属网络请求加入车机热点（连接时在系统弹窗确认），**不建议手动长期连接车机的无网热点**；手动连接可能使手机整机失去互联网。投屏走车机局域网，公网流量默认仍由手机移动数据承担。
+- **本机蓝牙地址**：Android 11+ 无法直接读取真实 MAC，需先在系统设置中复制本机蓝牙地址并填入软件，否则 CT5 无法完成 `0x4301` 端点适配。
+- **Wi-Fi 连接**：软件使用应用专属网络请求加入车机热点（连接时在系统弹窗确认），**不建议手动长期连接车机的无网热点**：
+  手动连接可能使手机整机失去互联网。投屏走车机局域网，公网流量默认仍由手机移动数据承担。
 - **权限**：按应用内引导开启通知、位置、麦克风、附近设备、后台弹出界面、悬浮窗，并将电池策略设为无限制。
-- 详细图文步骤见项目文档与配套九宫格使用说明。
+- 详细图文步骤见项目文档。
 
 ## 已知问题
 
@@ -120,42 +111,39 @@ Cadillac CT5 OEM Head Unit
 
 ## 下载与安装
 
-请前往 GitHub Releases 下载对应版本 APK。
-
-安装前请确认 Android 系统允许安装相应应用。
-
-不同测试版本可能包含不同的调试功能，请优先使用正式标记的稳定版本。
+请前往 GitHub Releases 下载对应版本 APK，并确认系统允许安装来自该来源的应用。
+若手机装过旧的 debug 版本，请先卸载再安装正式签名包；之后的版本签名一致，可直接覆盖安装（连接页提供应用内更新）。
 
 ## 问题反馈
 
-如果遇到连接失败、黑屏、自动断开等问题，请提交：
+遇到连接失败、黑屏、自动断开等问题时，请提供：
 
 - 手机型号和 Android 版本。
-- 车机车型及系统版本。
+- 车型及车机系统版本。
 - 软件版本号。
 - 故障出现的具体阶段。
-- 脱敏后的诊断日志。
+- **脱敏后**的诊断日志。
 - 可重复的故障操作步骤。
 
 导出日志时请选择**脱敏版**再对外分享；请勿上传真实蓝牙 MAC、Wi-Fi 密码、认证密钥和未经脱敏的设备信息。
 
+## 文档
+
+- [docs/README.md](docs/README.md) — 文档索引（架构、协议、开发、历史）
+- [BUILD.md](BUILD.md) — 工具链、构建、签名与发布
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 贡献流程、格式、测试与许可要求
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) — 当前基线、锁定范围与开发路线
+- [CHANGELOG.md](CHANGELOG.md) — 版本说明
+
 ## 开源协议
 
-本项目整体采用 GNU General Public License v3.0（GPL-3.0-only）。
-
-上游项目和第三方组件的原始版权声明及适用许可证继续保留。
-
-详情请参阅 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+本项目整体采用 GNU General Public License v3.0（GPL-3.0-only）。上游项目与第三方组件的原始版权声明及适用许可证继续保留。
+详情见 [LICENSE](LICENSE)、[NOTICE](NOTICE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 免责声明
 
-本项目为独立的开源技术研究和实验项目。
+本项目为独立的开源技术研究和实验项目，未经 Apple、Cadillac、General Motors、Xiaomi 或 Baidu 官方授权、认可或背书。
+CarPlay、AirPlay、Cadillac、CT5、小米 / CarWith、百度 CarLife 等名称属于各自权利人，文中仅作描述性引用；
+应用图标为本项目独立绘制的原创矢量作品，非任何官方 logo。详见 [DISCLAIMER.md](DISCLAIMER.md)。
 
-本项目未经 Apple、Cadillac、General Motors、Xiaomi 或 Baidu 官方授权、认可或背书。
-CarPlay、AirPlay、Cadillac、CT5、小米 / CarWith、百度 CarLife 等名称属于各自权利人，
-文中仅作描述性引用；应用图标为本项目独立绘制的原创矢量作品，非任何官方 logo。
-详见 [DISCLAIMER.md](DISCLAIMER.md)。
-
-本项目不保证兼容所有车型、车机固件或 Android 设备。
-
-请仅在车辆安全停放时进行安装、连接和测试。请勿在驾驶过程中操作软件。
+本项目不保证兼容所有车型、车机固件或 Android 设备。请仅在车辆安全停放时进行安装、连接和测试，请勿在驾驶过程中操作软件。

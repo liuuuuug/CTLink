@@ -1,8 +1,9 @@
 # App Icon
 
-The mcarplay mark combines a green gradient, a white C-shaped connection ring,
-and a geometric Mi symbol. It is drawn as vector paths, with no downloaded
-Apple or Xiaomi image file embedded in the application.
+The CTLink mark (files still named `mcarplay-icon.*`) combines a green gradient,
+a white C-shaped connection ring, and a geometric Mi symbol. It is drawn as
+vector paths, with no downloaded Apple or Xiaomi image file embedded in the
+application.
 
 - `mcarplay-icon.svg`: editable presentation version of the icon.
 - `mcarplay-icon.png`: 512 x 512 preview for the READMEs and repository page.
@@ -16,4 +17,6 @@ version for themed launcher icons.
 
 Mi is a Xiaomi brand identifier. This experimental project's icon does not
 indicate affiliation or certification; third-party marks are not relicensed by
-the project's MIT source license.
+the project's GPL-3.0-only license. The icon artwork itself is original to this
+repository and is covered by that same license; the `mcarplay-icon.*` file names
+are kept for link stability.

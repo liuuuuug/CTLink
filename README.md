@@ -1,35 +1,36 @@
 # CTLink
 
-Android → Cadillac CT5 原厂车机无线投屏桥接项目
+[English](README.md) | [简体中文](README.zh-CN.md)
 
-一个基于多个开源项目进行二次开发的 Android 无线 CarPlay 桥接实验项目。
+Android → Cadillac CT5 OEM head unit wireless screen-mirroring bridge.
 
-本项目主要针对 Cadillac CT5 原厂车机进行协议适配、连接稳定性优化和显示兼容性开发。
+CTLink is an independent community project that connects an Android phone (Xiaomi / HyperOS, through CarWith's local
+CarLife channels) to a wireless CarPlay receiver as the CarPlay *phone* side. It is developed and tested against the
+Cadillac CT5 OEM head unit. It is not affiliated with, endorsed by, or an official part of any upstream project.
 
-«本项目为独立社区开发项目，与任何上游项目不存在官方隶属关系。»
+> This is an experimental project. Only the single vehicle / phone combination listed below has been verified; do not
+> assume other models, head-unit firmware versions or phones work.
 
-## 项目目标
+## Goals
 
-- 实现 Android 手机与 Cadillac CT5 原厂车机无线连接。
-- 实现蓝牙 iAP2 连接及协议交互。
-- 实现 Wi-Fi 数据传输和 CarWith / CarLife 会话建立。
-- 实现手机导航画面在原厂车机上的显示，并支持触控与音频。
-- 优化首次连接流程；**不自动重连**，避免断开后循环重连。
-- 提高投屏会话稳定性，解决运行中断开问题。
-- 优化不同手机和车机分辨率下的画面适配。
-- 保留后续扩展其他车型和接收端的能力。
+- Connect an Android phone to a Cadillac CT5 OEM head unit over wireless CarPlay.
+- Complete Bluetooth iAP2 pairing and protocol exchange.
+- Join the head unit's Wi-Fi network and establish the CarWith / CarLife session.
+- Show navigation video on the head unit with touch input and audio.
+- Keep the first-connection flow simple: **no automatic reconnect** (the app does not loop on disconnects).
+- Improve session stability and screen fitting across phone and head-unit resolutions.
 
-## 技术架构
+## Architecture
 
 ```text
 Android Phone
      |
      | Bluetooth (iAP2 / RFCOMM)
      v
-Wi-Fi Transport (应用专属网络)
+Wi-Fi transport (app-private network)
      |
      v
-CarWith / CarLife + AirPlay 协议桥接
+CarWith / CarLife + AirPlay protocol bridge
      |
      v
 Video / Audio / HID
@@ -38,124 +39,125 @@ Video / Audio / HID
 Cadillac CT5 OEM Head Unit
 ```
 
-## 上游项目与致谢
+## Upstream projects and credits
 
-本项目基于以下开源项目的部分源代码进行二次开发：
+CTLink is derived from the following open-source projects:
 
-| 项目 | 原始仓库 | 原许可证 |
+| Project | Repository | Upstream license |
 | --- | --- | --- |
-| mcarplay-ct5-source | https://github.com/liuuuuug/mcarplay-ct5-source | MIT |
-| mcarplay | https://github.com/wangxso/mcarplay | MIT |
-| DroidCar | https://github.com/ezn24/DroidCar | GPL-3.0-or-later |
+| CT5-CarWith-Bridge (direct baseline, also packaged as `mcarplay-ct5-source`) | https://github.com/liuuuuug/CT5-CarWith-Bridge | Whole-tree baseline @ `0205884`; lineage recorded in `NOTICE` |
+| mcarplay (and its ancestor CarDeck) | https://github.com/wangxso/mcarplay | MIT |
+| DroidCar (merged protocol implementation) | https://github.com/ezn24/DroidCar | GPL-3.0-or-later (relicensed as GPL-3.0-only under §13) |
 
-感谢原项目作者及开源社区的技术贡献。
+Thanks to the original authors and the open-source community. Upstream copyright and permission notices are preserved.
+See [LICENSE](LICENSE), [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and
+[DISCLAIMER.md](DISCLAIMER.md) for details.
 
-本项目保留相关上游版权声明，并按照适用的开源许可证发布。
+## Test environment
 
-详细信息请参阅：
-
-- [LICENSE](LICENSE)
-- [NOTICE](NOTICE)
-- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- [DISCLAIMER.md](DISCLAIMER.md)
-
-## 测试环境
-
-| 项目 | 测试环境 |
+| Item | Configuration |
 | --- | --- |
-| 车辆 | 2024 款 Cadillac CT5（GM A2LL，车机版本 6.0，1896×554 曲面屏） |
-| 手机 | Redmi Turbo 5 Pro |
+| Vehicle | 2024 Cadillac CT5 (GM A2LL head unit, software 6.0, 1896×554 curved screen) |
+| Phone | Redmi Turbo 5 Pro |
 | Android | Android 17 |
-| 系统 | HyperOS 4.0.5 |
-| 车机端 | 原厂无线 CarPlay + CarWith / 百度 CarLife+ |
+| System | HyperOS 4.0.5 |
+| Head unit side | OEM wireless CarPlay + CarWith / Baidu CarLife+ |
 
-以上为当前主要实车测试环境；其他基线测试组合见 [DISCLAIMER.md](DISCLAIMER.md)。
-不代表已经兼容所有 CT5 配置、车机固件或其他车型。
+This is the only verified real-vehicle combination; other baseline combinations are listed in
+[DISCLAIMER.md](DISCLAIMER.md). It does not imply compatibility with every CT5 configuration, head-unit firmware or any
+other vehicle.
 
-## 当前功能与状态
+## Features and status
 
-<badge>Experimental</badge>
+**Status:** experimental, current release `v1.0.0`.
 
-| 功能 | 当前状态 |
+| Feature | Status |
 | --- | --- |
-| 蓝牙设备连接 / iAP2 协议 | 已实现，需手动填写本机蓝牙地址 |
-| Wi-Fi 应用专属网络 | 已实现，由软件请求加入车机热点 |
-| CarWith / AirPlay 会话 | 已实现 |
-| 导航画面显示与触控 | 已实现，高德地图可点击 |
-| 视频传输 | 已实现，推荐两端 30 FPS |
-| 声音选择 | 连接时可选「开启声音」或「仅视频（更流畅）」 |
-| 长时间稳定运行 | 实车已验证连续投屏 5 分钟以上，仍在持续验证 |
-| 自动重连 | **不启用**，断开后需手动重新连接 |
-| 界面 | 仅「连接」「设置」两页，含三档主题（跟随系统 / 白天 / 黑夜） |
-| 检查更新 | 固定读取 `liuuuuug/CTLink` 的 GitHub Releases |
-| 诊断日志 | 导出时可选脱敏版或未脱敏版；运行日志仅含本次启动 |
+| Bluetooth device link / iAP2 protocol | Implemented; the phone's own Bluetooth address must be entered manually |
+| Wi-Fi app-private network | Implemented; the app asks to join the head unit's hotspot |
+| CarWith / AirPlay session | Implemented |
+| Navigation video and touch | Implemented; taps work (verified with Amap) |
+| Video transport | Implemented; 30 FPS on both ends is recommended |
+| Audio choice | Choose "audio on" or "video only (smoother)" when connecting |
+| Continuous projection | Verified on the real vehicle for 5+ minutes; long-duration testing continues |
+| Automatic reconnect | **Disabled**; reconnect manually after a disconnect |
+| UI | Two pages (Connect, Settings) with three themes (system / light / dark) |
+| Update check | Fixed source: GitHub Releases of `liuuuuug/CTLink` |
+| Diagnostic logs | Export as redacted or unredacted; the running log only covers the current process |
 
-## 推荐配置（实车实测）
+## Recommended configuration (verified on the vehicle)
 
-为获得稳定流畅的投屏效果，建议按以下方式配置：
+1. **Head-unit screen calibration:** on the head unit open
+   `Settings → More connections → CarWith → My car → Baidu CarLife+ → projection screen calibration`.
+2. **Head-unit frame rate:** in CarWith settings change the default **20 FPS to 30 FPS** (temporarily move the ruler if it
+   covers the option).
+3. **Screen ruler:** after changing the frame rate, restore the recommended values **top 0, bottom 100, left 0, right 100**.
+4. **Phone-side frame rate:** `Settings → Car display → Display → target frame rate` to **30 FPS**. **Both ends must be
+   set to 30 FPS**; changing only one side has no effect.
+5. **Audio:** "video only (smoother)" is more stable; "audio on" requires the "screen projection" permission.
+6. **Why 30 FPS:** at 60 FPS the picture stutters more often in practice, so 30 FPS on both ends is the current recommendation.
 
-1. **车机端屏幕校正**：车机进入 `设置 → 更多连接 → CarWith → 我的车 → 百度 CarLife+ → 投屏屏幕矫正`。
-2. **车机端帧率**：进入车机 CarWith 设置，将默认 **20 FPS 改为 30 FPS**。若屏幕标尺挡住选项，可先临时调整标尺。
-3. **屏幕标尺**：改完帧率后恢复为推荐值 **上 0、下 100、左 0、右 100**。
-4. **手机软件端帧率**：进入 `设置 → 车机设置 → 显示 → 目标帧率`，设为 **30 FPS**。
-   **车机端与手机端都需要设为 30 FPS**，只改一端无效。
-5. **声音**：连接弹窗选「仅视频（更流畅）」更稳；「开启声音」需要「投屏」权限。
-6. **帧率说明**：实测 60 FPS 模式下画面反而更容易卡顿，因此目前推荐两端 30 FPS。
+### Connection and network notes
 
-### 连接与网络注意事项
+- **Local Bluetooth address:** Android 11+ does not allow reading the real MAC address. Copy this phone's Bluetooth
+  address from system settings and enter it in the app, otherwise the CT5 cannot complete `0x4301` endpoint setup.
+- **Wi-Fi:** the app joins the head unit hotspot through an app-private network request (confirm the system dialog).
+  **Do not keep the phone manually connected** to the head unit's internet-less hotspot: manual connection can cut the
+  phone off from the internet. Projection traffic stays on the local link; public traffic keeps using mobile data.
+- **Permissions:** grant notifications, location, microphone, nearby devices, background pop-up and overlay permissions
+  as guided in the app, and set the battery policy to unrestricted.
+- Step-by-step illustrated instructions are in the project docs.
 
-- **本机蓝牙地址**：Android 11+ 无法直接读取真实 MAC，需先到手机系统设置中复制本机蓝牙地址并填入软件，否则 CT5 无法完成 `0x4301` 端点适配。
-- **Wi-Fi 连接**：软件使用应用专属网络请求加入车机热点（连接时在系统弹窗确认），**不建议手动长期连接车机的无网热点**；手动连接可能使手机整机失去互联网。投屏走车机局域网，公网流量默认仍由手机移动数据承担。
-- **权限**：按应用内引导开启通知、位置、麦克风、附近设备、后台弹出界面、悬浮窗，并将电池策略设为无限制。
-- 详细图文步骤见项目文档与配套九宫格使用说明。
+## Known issues
 
-## 已知问题
+1. The head unit occasionally borrows the main display (native UI, voice or media pop-up). After it returns, the next
+   key frame is needed, which can cause a 0.6–1.1 s pause.
+2. At 60 FPS the source can periodically drop frames; 30 FPS on both ends with "video only" is preferred.
+3. Phone calls and call audio have not been thoroughly tested.
+4. Only the test configuration above has been verified; other phones, vehicles and head-unit firmware are not guaranteed.
 
-1. 车机偶发借用主屏（原车界面 / 语音 / 媒体弹窗），归还后需等待新的关键帧，可能出现约 0.6–1.1 秒停顿。
-2. 60 FPS 模式下源端可能周期性掉速，推荐两端 30 FPS 并优先使用「仅视频」。
-3. 电话接入及通话功能尚未经过充分测试。
-4. 目前仅在上述测试设备上验证，其他手机、车型与车机固件不保证兼容。
+These issues are being investigated with real-vehicle logs and protocol analysis.
 
-以上问题正在通过实车日志和协议分析逐步排查。
+## Download and install
 
-## 下载与安装
+Download the APK for the version you want from GitHub Releases. Make sure the phone allows installing apps from that
+source. If an older debug build is installed, uninstall it before installing the release-signed APK; later releases share
+the same signing key and update in place (in-app updates are available from the Connect screen).
 
-请前往 GitHub Releases 下载对应版本 APK。
+## Reporting problems
 
-安装前请确认 Android 系统允许安装相应应用。
+When reporting connection failures, black screens or unexpected disconnects, please include:
 
-不同测试版本可能包含不同的调试功能，请优先使用正式标记的稳定版本。
+- Phone model and Android version.
+- Vehicle model and head-unit software version.
+- App version.
+- The stage where the failure happens.
+- A **redacted** diagnostic log.
+- Steps that reproduce the problem.
 
-## 问题反馈
+Always export the **redacted** log before sharing it. Never publish real Bluetooth MAC addresses, Wi-Fi passwords,
+authentication keys or unredacted device information.
 
-如果遇到连接失败、黑屏、自动断开等问题，请提交：
+## Documentation
 
-- 手机型号和 Android 版本。
-- 车机车型及系统版本。
-- 软件版本号。
-- 故障出现的具体阶段。
-- 脱敏后的诊断日志。
-- 可重复的故障操作步骤。
+- [docs/README.md](docs/README.md) — documentation index (architecture, protocol, development, history)
+- [BUILD.md](BUILD.md) — toolchain, build, signing and release
+- [CONTRIBUTING.md](CONTRIBUTING.md) — pull requests, formatting, tests and licensing
+- [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) (Chinese) — baseline, locked scope and roadmap
+- [CHANGELOG.md](CHANGELOG.md) — release notes
 
-导出日志时请选择**脱敏版**再对外分享；请勿上传真实蓝牙 MAC、Wi-Fi 密码、认证密钥和未经脱敏的设备信息。
+## License
 
-## 开源协议
+CTLink as a whole is licensed under the GNU General Public License v3.0 only (GPL-3.0-only). Copyright notices and
+licenses of upstream projects and third-party components remain in force. See [LICENSE](LICENSE), [NOTICE](NOTICE) and
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-本项目整体采用 GNU General Public License v3.0（GPL-3.0-only）。
+## Disclaimer
 
-上游项目和第三方组件的原始版权声明及适用许可证继续保留。
+This is an independent open-source research and experimental project. It is not authorized, endorsed or sponsored by
+Apple, Cadillac, General Motors, Xiaomi or Baidu. CarPlay, AirPlay, Cadillac, CT5, Xiaomi / CarWith and Baidu CarLife are
+trademarks of their respective owners and are used here only descriptively; the app icon is original vector artwork drawn
+for this project and is not an official logo of any of them. See [DISCLAIMER.md](DISCLAIMER.md).
 
-详情请参阅 [LICENSE](LICENSE)、[NOTICE](NOTICE) 和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-
-## 免责声明
-
-本项目为独立的开源技术研究和实验项目。
-
-本项目未经 Apple、Cadillac、General Motors、Xiaomi 或 Baidu 官方授权、认可或背书。
-CarPlay、AirPlay、Cadillac、CT5、小米 / CarWith、百度 CarLife 等名称属于各自权利人，
-文中仅作描述性引用；应用图标为本项目独立绘制的原创矢量作品，非任何官方 logo。
-详见 [DISCLAIMER.md](DISCLAIMER.md)。
-
-本项目不保证兼容所有车型、车机固件或 Android 设备。
-
-请仅在车辆安全停放时进行安装、连接和测试。请勿在驾驶过程中操作软件。
+Compatibility with all vehicles, head-unit firmware or Android devices is not guaranteed. Install, connect and test only
+while the vehicle is safely parked. Do not operate the app while driving.
