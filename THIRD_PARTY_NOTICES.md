@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-*Audit date: 2026-12-30 (Asia/Shanghai). Baseline: `liuuuuug/CT5-CarWith-Bridge` @ `0205884`.*
+*Audit date: 2026-12-30 (Asia/Shanghai); notices aligned 2026-12-31. Baseline: `liuuuuug/CT5-CarWith-Bridge` @ `0205884`.*
 
 This inventory lists **components actually declared in this repository**, plus
 the source-code licenses preserved for upstream code. This project's
@@ -28,12 +28,12 @@ OpenCarDev), Morphe Manager (GPL-3.0) and Material Symbols / Material Icons
 | --- | --- | --- | --- |
 | androidx.core:core-ktx | 1.13.1 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` |
 | androidx.appcompat:appcompat | 1.7.0 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` |
-| androidx.viewpager2:viewpager2 | 1.1.0 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` |
-| androidx.recyclerview:recyclerview | 1.3.2 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` |
+| androidx.viewpager2:viewpager2 | 1.1.0 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` — declared in Gradle, **no reference in current source** (left in place pending a dependency audit) |
+| androidx.recyclerview:recyclerview | 1.3.2 | Apache-2.0 | `docs/licenses/Apache-2.0.txt` — declared in Gradle, **no reference in current source** (left in place pending a dependency audit) |
 | org.bouncycastle:bcprov-jdk18on | 1.78.1 | Bouncy Castle License (MIT-style) | `docs/licenses/Bouncy-Castle.txt` |
 | org.jmdns:jmdns | 3.5.12 | Apache-2.0 (as declared in published Maven POM) | `docs/licenses/Apache-2.0.txt` |
-| org.slf4j:slf4j-api | 2.0.7 | MIT | `docs/licenses/SLF4J-MIT.txt` |
-| org.slf4j:slf4j-nop | 2.0.7 | MIT | `docs/licenses/SLF4J-MIT.txt` |
+| org.slf4j:slf4j-api | 2.0.7 | MIT | `docs/licenses/SLF4J-MIT.txt` — present for jmdns; this project has no direct SLF4J import |
+| org.slf4j:slf4j-nop | 2.0.7 | MIT | `docs/licenses/SLF4J-MIT.txt` — runtime-only silent binding so jmdns does not warn about a missing binding |
 
 Removed / historical dependency notice: earlier upstream releases used the
 Shizuku API (MIT, Copyright (c) 2021 RikkaW), whose notice remains at
@@ -73,15 +73,16 @@ an official logo of any of the above rights holders. Full details in
 | Kotlin Gradle Plugin / Kotlin stdlib | 2.0.21 | Apache-2.0 |
 | Gradle Wrapper / Gradle | 8.10.2 | Apache-2.0 |
 | Spotless | 7.2.1 | Apache-2.0 |
-| ktlint | 1.3.1 | MIT |
-| Python `cryptography` (`tools/requirements.txt`, diagnostic probe only, not an Android runtime dependency) | 50.0.2 | Apache-2.0 OR BSD-3-Clause (https://github.com/pyca/cryptography/blob/main/LICENSE) |
+| ktlint (via Spotless) | 1.3.1 | MIT | no bundled text; see https://github.com/pinterest/ktlint/blob/master/LICENSE |
+| Python `cryptography` (`tools/requirements.txt`, diagnostic probe only, not an Android runtime dependency) | 50.0.2 | Apache-2.0 OR BSD-3-Clause | no bundled text; see https://github.com/pyca/cryptography/blob/main/LICENSE |
+| Python `tzdata` (not declared in `tools/requirements.txt`; needed on Windows for `tools/compare_diagnostics.py` `zoneinfo`) | current | Apache-2.0 | no bundled text; see https://github.com/python/tzdata/blob/main/LICENSE_APACHE |
 
 Transitive dependencies are resolved by Gradle. To inspect the complete
 resolved graph before a release, run:
 
 ```bash
-./gradlew :app:dependencies --configuration standardReleaseRuntimeClasspath
-./gradlew :app:dependencies --configuration standardReleaseUnitTestRuntimeClasspath
+./gradlew :app:dependencies --configuration releaseRuntimeClasspath
+./gradlew :app:dependencies --configuration releaseUnitTestRuntimeClasspath
 ```
 
 ## 5. Protocol research acknowledgements (not code sources)
@@ -94,7 +95,7 @@ resolved graph before a release, run:
   reference projects discussed in `docs/`; **no code copied, no APK bundled**.
   Some of these projects are GPL-3.0; only behavioural observations were
   referenced under clean-room conditions, as recorded in
-  `docs/RELATED-PROJECTS-2026-11-05.md` and `docs/HYPERCAR-REVIEW-2026-11-28.md`.
+  `docs/history/RELATED-PROJECTS-2026-11-05.md` and `docs/history/HYPERCAR-REVIEW-2026-11-28.md`.
 
 These acknowledgements do not claim ownership of third-party work or relicense
 it. No CarWith, CarLife, OcarPlay, DiPlay or xcertplay APK, extracted private
