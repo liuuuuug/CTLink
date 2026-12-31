@@ -1,5 +1,8 @@
 # CarPlay 资料更新与 mcarplay 优化建议
 
+> **历史文档（2026-11-01）**
+> 这是针对上游 mcarplay 代码基线的资料核对与代码审查，原文与结论保留。文中的代码行号、分支名与“MIT”许可表述属于当时上游状态；CTLink 现行许可为 GPL-3.0-only（见 `LICENSE` 与 `NOTICE`），现行架构约束见 `docs/architecture/ARCHITECTURE-REFACTOR.md`。
+
 审查日期：2026-11-01（Asia/Shanghai）。代码基线：`aeccca7` 加当前工作区未提交修改；包含正在开发的邀请时效、requestUI 和视频转码候选。本文是资料核对与代码审查，不是认证结论，也不代表候选已通过实车验证。
 
 **结论：优先完善资源仲裁、能力声明和视频输出契约，再扩展新一代功能。** 当前问题不能用“车机太新”解释，也不能只靠补一个 `requestUI → assertModes()` 分支解决。

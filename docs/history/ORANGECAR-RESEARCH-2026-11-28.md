@@ -1,5 +1,8 @@
 # OrangeCar（有线 CarPlay 发射端）洁净室调研与 mcarplay 对照记录
 
+> **历史文档（2026-11-28）**
+> 这是对 orangecar 参考项目的洁净室调研与上游对照记录，原文与结论保留。文中“mcarplay 采用 MIT”属于当时上游状态；CTLink 现行许可为 GPL-3.0-only（见 `LICENSE` 与 `NOTICE`）。
+
 调研日期：2026-11-28（Asia/Shanghai）。本文基于公开资料与用户提供的协议摘要，对开源项目
 [`sbuysse/orangecar`](https://github.com/sbuysse/orangecar) 做离线洁净室（clean-room）对照。
 

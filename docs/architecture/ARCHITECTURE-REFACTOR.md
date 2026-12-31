@@ -1,24 +1,23 @@
 # 会话编排与通用兼容架构
 
-架构分析基线：`origin/dev` @ `d7fc19d`（2026-12-01），当前正式版 `v0.1.7`。
+架构分析基线：上游 `wangxso/mcarplay` @ `d7fc19d`（2026-12-01），随直接基线 `liuuuuug/CT5-CarWith-Bridge` @ `0205884` 整体继承到 CTLink。文中的 PR 编号、`dev` 分支、`v0.1.x` 版本号、Issue #164 和 T1 台架流程均属于上游历史记录，CTLink 不使用这些分支与流程。
 
-状态：**Active**。Phase 0–3c、4a-1a、4a-1b 与 4a-2a 已合入 `dev`（PR #162 / #167）。
-Phase 4a-2b 已在 `r-track/phase4a2b-media-startup` 实现，待 T1 台架验收和合入。Phase 4b、4c 未开始。
+状态：**Active**。Phase 0–3c、4a-1a、4a-1b、4a-2a 与 4a-2b（4a-2b-1 / 4a-2b-2）已在本仓库代码中，对应源码契约测试位于 `app/src/test/java/com/mcarplay/app/architecture/`；Phase 4b、4c 未开始。本文作为现行架构契约（依赖规则与回归模板）继续有效，路线与优先级以根目录 [`IMPLEMENTATION_PLAN.md`](../../IMPLEMENTATION_PLAN.md) 为准。
 
 长期目标：构建一个面向 Android 的**高兼容、可自适应、可持续演进的通用无线 CarPlay
 发射端**，而不仅仅是 CarWith 转 CarPlay 工具。本文负责 R 轨道的架构契约、C 轨道的目标
-边界和阶段不变量；唯一总路线图与验收状态由
-[Issue #164](https://github.com/wangxso/mcarplay/issues/164) 维护，已实施事实与历史证据见
+边界和阶段不变量；上游总路线图与验收状态由
+[Issue #164](https://github.com/wangxso/mcarplay/issues/164) 维护，CTLink 自身的路线与验收状态见
 [`IMPLEMENTATION_PLAN.md`](../../IMPLEMENTATION_PLAN.md)。
 
 ## 0. 当前状态与长期架构
 
 | 项 | 当前值 |
 | --- | --- |
-| R 轨道 | Phase 0–3c、4a-1a、4a-1b 与 4a-2a 已合入 `dev`（PR #162 / #167）。Phase 4a-2b 已实现，待 T1 台架验收和合入 |
+| R 轨道（本仓库代码） | Phase 0–3c、4a-1a、4a-1b、4a-2a 与 4a-2b 已落地并有源码契约测试；Phase 4b/4c 未开始 |
 | Phase 4b/4c | shadow 状态机、UI 快照均未开始 |
-| C 轨道 | C0 zero-retry 审计与 C1-1 SYN 真值表为 P0；C2–C4 待拆 |
-| 核心原则 | R 与 C 不共享 PR；行为变更单独验证、可回滚；实车证据独立 |
+| C 轨道（上游登记） | 上游记录的 C0 zero-retry 审计与 C1-1 SYN 真值表为 P0；C2–C4 待拆；CTLink 本轮不跟进 |
+| 核心原则 | 行为变更单独验证、可回滚；实车证据独立；连接主链路不做顺手修改 |
 
 ### 0.1 长期目标架构
 

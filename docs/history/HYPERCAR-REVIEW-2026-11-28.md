@@ -1,5 +1,8 @@
 # HyperCar 增量洁净室复盘与车机适配对照记录
 
+> **历史文档（2026-11-28）**
+> 这是对 hypercar 参考项目的洁净室复盘与上游对照记录，原文与结论保留。文中“mcarplay 采用 MIT”属于当时上游状态；CTLink 现行许可为 GPL-3.0-only（见 `LICENSE` 与 `NOTICE`），现行兼容性策略见 `docs/architecture/RECEIVER-COMPATIBILITY.md`。
+
 复盘日期：2026-11-28（Asia/Shanghai）。本文在 [`RELATED-PROJECTS-2026-11-05.md`](RELATED-PROJECTS-2026-11-05.md) 的基础上，结合
 [`fw867/hypercar`](https://github.com/fw867/hypercar) 近期的公开更新与议题记录，独立梳理无线 CarPlay / CarWith 车机适配差异、
 已在本地落地的工程修复，以及仍须等待自有实车证据才能决策的协议假设。
