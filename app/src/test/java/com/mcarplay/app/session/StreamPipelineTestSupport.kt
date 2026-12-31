@@ -9,17 +9,32 @@ import com.mcarplay.app.diagnostics.DiagnosticCode
 import com.mcarplay.app.iap2.Iap2SenderSession
 import com.mcarplay.app.video.ExternalVideoSource
 import com.mcarplay.app.video.VideoSender
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
-/** [StreamPipeline] 的测试替身端口：记录日志、时间线与模式重申，不在装配期触碰 Android。 */
+/**
+ * [StreamPipeline] 的测试替身端口：记录日志、时间线与模式重申，不在装配期触碰 Android。
+ *
+ * 发送端/恢复线程会写日志与时间线，测试线程同时读取；这些集合必须线程安全，否则 `any {}`、`contains` 等
+ * 遍历会偶发 `ConcurrentModificationException`（曾见于 `StreamPipelineIntegrationTest`）。
+ */
 internal class FakeStreamPorts : CarLifeStreamPorts {
-    val logs = mutableListOf<String>()
-    val notes = mutableListOf<Pair<String, String>>()
-    val media = mutableListOf<Triple<String, Boolean, Int>>()
-    val finishes = mutableListOf<Finish>()
-    var sourceFrames = 0
-    var client: AirPlayClient? = null
-    var bridge: CarLifeAudioBridge? = null
+    val logs: MutableList<String> = CopyOnWriteArrayList()
+    val notes: MutableList<Pair<String, String>> = CopyOnWriteArrayList()
+    val media: MutableList<Triple<String, Boolean, Int>> = CopyOnWriteArrayList()
+    val finishes: MutableList<Finish> = CopyOnWriteArrayList()
+    private val sourceFrameCount = AtomicInteger()
+
+    var sourceFrames: Int
+        get() = sourceFrameCount.get()
+        set(value) {
+            sourceFrameCount.set(value)
+        }
+
+    @Volatile var client: AirPlayClient? = null
+
+    @Volatile var bridge: CarLifeAudioBridge? = null
 
     data class Finish(
         val attempt: String,
@@ -33,7 +48,7 @@ internal class FakeStreamPorts : CarLifeStreamPorts {
     }
 
     override fun timelineSourceFrame(attempt: String) {
-        sourceFrames++
+        sourceFrameCount.incrementAndGet()
     }
 
     override fun timelineNote(
@@ -194,10 +209,10 @@ internal object StreamPipelineTestSupport {
 
 /** 记录发送端回调的测试钩子。 */
 internal class RecordingScreenHooks : ScreenSenderHooks {
-    val suspended = mutableListOf<Boolean>()
-    val frames = mutableListOf<Int>()
-    val ended = mutableListOf<VideoSender>()
-    val configs = mutableListOf<Pair<Int, Int>>()
+    val suspended: MutableList<Boolean> = CopyOnWriteArrayList()
+    val frames: MutableList<Int> = CopyOnWriteArrayList()
+    val ended: MutableList<VideoSender> = CopyOnWriteArrayList()
+    val configs: MutableList<Pair<Int, Int>> = CopyOnWriteArrayList()
 
     override fun onScreenOutputSuspended(suspended: Boolean) {
         this.suspended += suspended
