@@ -2,7 +2,7 @@ package com.mcarplay.app.compat
 
 /**
  * 帕萨特 2025（VW4211）「回原车主界面后再进 CarPlay 只是有概率成功」的实验策略。用户在设置里手动选择，
- * 默认关闭，**不按车机型号自动启用**：三种做法都没有实车证据，需要用户逐个上车试（见 docs/CARWITH-ENTRY-FINDINGS.md）。
+ * 默认关闭，**不按车机型号自动启用**：三种做法都没有实车证据，需要用户逐个上车试（见 docs/history/CARWITH-ENTRY-FINDINGS.md）。
  *
  * 类型名保持中性：车型资格与用户偏好由 [ReceiverCompatibility.withScreenReturnPreference] 收敛到
  * [ReceiverCompatibility.Policy.screenReturn]，流程代码只读 `Policy` 字段，不引用车型名。

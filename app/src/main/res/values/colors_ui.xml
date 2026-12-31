@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 界面重构令牌（Apple 风格，浅色）。见 docs/UI-REDESIGN.md §5.1。
+    <!-- 界面重构令牌（Apple 风格，浅色）。见 docs/architecture/UI-REDESIGN.md §5.1。
          深色值在 values-night/colors_ui.xml。旧的 m3_* 令牌在界面迁移完成前保持不变。 -->
     <color name="ui_bg">#F5F5F7</color>
     <color name="ui_card">#FFFFFF</color>

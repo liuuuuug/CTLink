@@ -64,7 +64,7 @@ object EndpointHosts {
      *
      * 只取第一条默认路由会被路由顺序左右：CarPToCarL 1.2.20 在奥迪 4910 上看到排第一的是
      * IPv6 链路本地网关，8 次重连都打在这个从没通过的地址上，而同一会话 mDNS 给过可用的
-     * IPv4（`docs/RELATED-PROJECTS-2026-11-05.md` 第 2 项）。
+     * IPv4（`docs/history/RELATED-PROJECTS-2026-11-05.md` 第 2 项）。
      */
     fun gatewayCandidates(defaultRouteGateways: List<String>): List<String> = candidates(defaultRouteGateways.filterNot(::isUnspecified))
 

@@ -6,7 +6,7 @@ import androidx.annotation.StyleRes
 import com.mcarplay.app.R
 
 /**
- * 三档按钮（见 docs/UI-REDESIGN.md §5.1）：主按钮蓝底白字，次按钮淡蓝底蓝字，危险按钮淡红底红字。
+ * 三档按钮（见 docs/architecture/UI-REDESIGN.md §5.1）：主按钮蓝底白字，次按钮淡蓝底蓝字，危险按钮淡红底红字。
  * 外观全部来自 `Widget.Ui.Button.*` 样式，这里只负责按档位创建。
  */
 enum class UiButtonKind(

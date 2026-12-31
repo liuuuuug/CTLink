@@ -5,7 +5,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /**
- * 会话编排层重构的依赖护栏（docs/ARCHITECTURE-REFACTOR.md 3.1、3.6、Phase 0）。
+ * 会话编排层重构的依赖护栏（docs/architecture/ARCHITECTURE-REFACTOR.md 3.1、3.6、Phase 0）。
  *
  * 只扫描去掉注释与字符串后的代码，引用以 `com.mcarplay.app.X` 全限定名出现（显式 import 或内联全名）。
  * 允许清单登记的是基线已有的例外：修掉一个就删一行；清单里的条目不再违规时测试同样失败，提醒清理。
@@ -75,7 +75,7 @@ class ArchitectureRulesTest {
         val unexpected = found - allowedUpwardReferences
         if (unexpected.isNotEmpty()) {
             fail(
-                "引擎层引用了编排层/界面层（改为构造参数回调或接口注入；见 docs/ARCHITECTURE-REFACTOR.md 3.1）：\n" +
+                "引擎层引用了编排层/界面层（改为构造参数回调或接口注入；见 docs/architecture/ARCHITECTURE-REFACTOR.md 3.1）：\n" +
                     unexpected.sorted().joinToString("\n"),
             )
         }
@@ -97,7 +97,7 @@ class ArchitectureRulesTest {
                     hits.takeIf { it.isNotEmpty() }?.let { "$path: ${it.sorted()}" }
                 }
         assertTrue(
-            "编排流程代码按车型分支（改为 ReceiverCompatibility.Policy 字段；见 docs/ARCHITECTURE-REFACTOR.md 3.6）：\n" +
+            "编排流程代码按车型分支（改为 ReceiverCompatibility.Policy 字段；见 docs/architecture/ARCHITECTURE-REFACTOR.md 3.6）：\n" +
                 violations.joinToString("\n"),
             violations.isEmpty(),
         )

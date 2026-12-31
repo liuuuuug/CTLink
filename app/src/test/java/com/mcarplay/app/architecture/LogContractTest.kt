@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * 应用与 `tools/logbot/rules.py` 之间的契约（docs/ARCHITECTURE-REFACTOR.md 第 4 节）。
+ * 应用与 `tools/logbot/rules.py` 之间的契约（docs/architecture/ARCHITECTURE-REFACTOR.md 第 4 节）。
  *
  * logbot 按日志文本、阶段名和错误码诊断用户上传的报告。Python 侧的 RulesSyncTest 只在改 `tools/` 时由钩子运行；
  * 这里让只改 Kotlin 的提交（例如重构搬移日志行）同样会因契约破坏而失败。

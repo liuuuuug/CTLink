@@ -6,7 +6,7 @@ import java.io.File
 import kotlin.math.pow
 
 /**
- * 锁定 docs/UI-REDESIGN.md §5.1 的令牌：文字与其底色的对比度须达到 WCAG AA（4.5:1），
+ * 锁定 docs/architecture/UI-REDESIGN.md §5.1 的令牌：文字与其底色的对比度须达到 WCAG AA（4.5:1），
  * 浅色与深色各一套。读取 res 下的令牌文件，改色时测试会立刻指出哪一对不达标。
  */
 class UiTokenContrastTest {

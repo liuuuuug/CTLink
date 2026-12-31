@@ -8,7 +8,7 @@ import com.mcarplay.app.net.StreamingInviteReconnect
 /**
  * 屏幕归属（modesChanged 队列、资源重申、拿回主屏检查与回屏策略）从会话编排层抽出的组件。
  *
- * 边界（docs/ARCHITECTURE-REFACTOR.md Phase 2f）：
+ * 边界（docs/architecture/ARCHITECTURE-REFACTOR.md Phase 2f）：
  *  - 只接管模式队列、burst 后的绝对时刻重申、拿回主屏后的 3 秒反应检查、回屏策略动作与推流中邀请防抖决策；
  *  - 所有会话线程、锁段、诊断、跨轮退役与视频恢复仍由编排层的窄端口实现（[ScreenOwnershipRuntime]）；
  *  - 不引用 SessionController、UI、settings、service 等上层，也不识别车型：只读中性 [ReceiverCompatibility.Policy]；

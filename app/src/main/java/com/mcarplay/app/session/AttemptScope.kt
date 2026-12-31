@@ -11,7 +11,7 @@ internal class AttemptCancelled(
 ) : RuntimeException(reason?.name ?: "Attempt cancelled")
 
 /**
- * 一轮「端点 → 绑网 → 配对 → SETUP → 推流」的归属判断与取消作用域（docs/ARCHITECTURE-REFACTOR.md 3.3）。
+ * 一轮「端点 → 绑网 → 配对 → SETUP → 推流」的归属判断与取消作用域（docs/architecture/ARCHITECTURE-REFACTOR.md 3.3）。
  *
  * 编排代码只经它问「这一轮还该继续吗」，不再各自读全局取消标志或检测 epoch。
  * 用户取消后本轮仍 [isCurrent]（由它负责释放交接、记诊断），但已不 [isActive]。

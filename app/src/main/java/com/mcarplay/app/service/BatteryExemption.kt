@@ -11,7 +11,7 @@ import android.provider.Settings
  *
  * 2026-10-31 艾瑞泽 8 实测：未豁免时 HyperOS 在锁屏约 9 秒后冻结本进程并切断其网络，
  * 前台服务与 CPU 唤醒锁都挡不住，亮屏解冻时所有套接字已被系统关闭（`ECONNABORTED` /
- * `sendto EPERM`），车机随即退出 CarPlay。见 docs/CARWITH-ENTRY-FINDINGS.md。
+ * `sendto EPERM`），车机随即退出 CarPlay。见 docs/history/CARWITH-ENTRY-FINDINGS.md。
  *
  * 标准的豁免请求 Intent 在 HyperOS 4 上会被重定向到安全中心的单应用耗电详情页
  * （`com.miui.powercenter.legacypowerrank.PowerDetailActivity`），省电策略选「无限制」即可；

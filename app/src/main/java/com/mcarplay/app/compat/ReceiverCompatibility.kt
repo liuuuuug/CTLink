@@ -84,7 +84,7 @@ object ReceiverCompatibility {
          * issue #62（车主称 2025 款奔驰 GLC，iAP2 `/info` 自报 `Mercedes-Benz / MB_E-P-4`、AirPlay 480.7.4）
          * 链路全通、推流 109 s，但车机不显示画面：`/info` 里 `displays[0]` 为 1278 高、`displayPanels[0]`
          * 为 1728 高且其 `initialVideoStreams` 指向同一 UUID。**该根因未定谳**，文档明确要求先有实车对照
-         * 才能改协商（docs/CARWITH-ENTRY-FINDINGS.md「issue #62」一节）。因此本开关：
+         * 才能改协商（docs/history/CARWITH-ENTRY-FINDINGS.md「issue #62」一节）。因此本开关：
          *  - 默认关，**只在手动选车型时**打开，不从车机自报身份自动启用；
          *  - 只影响 SETUP 的显示几何（编码尺寸与触摸映射随之变化），不改 `modesChanged` / MIB3 订阅；
          *  - 无面板几何时保持 `displays[0]` 原值，不会退化成兜底分辨率。
@@ -142,7 +142,7 @@ object ReceiverCompatibility {
         /**
          * 回屏策略（原帕萨特「回主界面再进」实验）。只由用户在主页「车型适配」**手动**选择大众时经
          * [withScreenReturnPreference] 读取偏好叠加；[VehiclePreset.AUTO] 自动识别到大众也不启用。
-         * 默认 [ScreenReturnStrategy.OFF]（2026-11-05：三种做法都没有实车证据，见 docs/CARWITH-ENTRY-FINDINGS.md）。
+         * 默认 [ScreenReturnStrategy.OFF]（2026-11-05：三种做法都没有实车证据，见 docs/history/CARWITH-ENTRY-FINDINGS.md）。
          */
         val screenReturn: ScreenReturnStrategy = ScreenReturnStrategy.OFF,
         /** 手动车型实验覆盖的首个 iAP2 SYN 发送窗口；协议默认值为 4。 */

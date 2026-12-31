@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 手机侧主界面（连接页）：Apple 风格令牌，跟随系统浅/深色（docs/UI-REDESIGN.md §5.1）。
+<!-- 手机侧主界面（连接页）：Apple 风格令牌，跟随系统浅/深色（docs/architecture/UI-REDESIGN.md §5.1）。
      结构：英雄卡（连接状态+主操作）→ 连接准备 → 车机显示 → 高级(折叠) → 日志(折叠)。
      不引入 Material 组件库：卡片/按钮/开关样式全部用 shape/selector 自绘；颜色一律走 ui_* / m3_*（别名）令牌。 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"

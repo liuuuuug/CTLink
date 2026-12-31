@@ -21,7 +21,7 @@ import com.mcarplay.app.video.VideoSender
  * 2g-1 承接正式 CarLife 会话、租约与 [CarLifeOutput]；2g-2 再承接发送端槽
  * （[sender]）、[newScreenSender] 工厂与 [installRecovery] 重建闭包。
  *
- * 边界（见 docs/ARCHITECTURE-REFACTOR.md）：
+ * 边界（见 docs/architecture/ARCHITECTURE-REFACTOR.md）：
  *  - 组件不引用 `SessionController` / Activity / `service` / `ui` / `settings` / `SessionUiPort`；
  *    一切日志、时间线、当前 client、音频桥与模式重申都经 [CarLifeStreamPorts] 注入。
  *  - 租约互斥仍用 `synchronized(registry)`（与基线同一监视器），不引入新锁。

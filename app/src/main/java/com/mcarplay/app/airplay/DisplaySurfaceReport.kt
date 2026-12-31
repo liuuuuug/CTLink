@@ -16,7 +16,7 @@ import java.util.Locale
  * 屏幕流 SETUP 用的是 `displays[0]` 的 UUID（[AirPlayClient.uuidText]），但真正挂在
  * `initialVideoStreams` 上的面板高度不同。若车机按 panel 建立解码画布，我们按 1278
  * 编的流会「送达但不显示」。本类只把这两组几何并列写进日志，供报告判断属于哪种情况；
- * **不改变**现有协商（换成 panel 几何必须先有实车对照，见 docs/CARWITH-ENTRY-FINDINGS.md）。
+ * **不改变**现有协商（换成 panel 几何必须先有实车对照，见 docs/history/CARWITH-ENTRY-FINDINGS.md）。
  */
 internal object DisplaySurfaceReport {
     /** 一组几何：宽、高与它来自 `/info` 的哪个键。 */

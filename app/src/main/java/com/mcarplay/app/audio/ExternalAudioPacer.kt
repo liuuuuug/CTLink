@@ -48,7 +48,7 @@ internal class ExternalAudioPacer(
     companion object {
         /**
          * 补静音的宽限：CarWith MEDIA 每块 7056B（44.1kHz 立体声约 40ms，见
-         * `docs/CARWITH-ENTRY-FINDINGS.md` 2026-10-28 WinPlay 复测），宽限取其 3 倍以吸收
+         * `docs/history/CARWITH-ENTRY-FINDINGS.md` 2026-10-28 WinPlay 复测），宽限取其 3 倍以吸收
          * 正常抖动；同时远小于 WinPlay 协商的 250ms 延迟，补上的帧仍赶得上播放。
          */
         const val FILL_AFTER_NANOS = 120_000_000L
