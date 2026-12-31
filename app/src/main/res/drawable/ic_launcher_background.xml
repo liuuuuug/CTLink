@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 原创图标背景：深海军蓝渐变 + 中心应用主蓝(#0071E3)光晕，呼应深色车机界面与 Apple 风格蓝色主题。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="14"
+                android:startY="8"
+                android:endX="94"
+                android:endY="104"
+                android:type="linear">
+                <item android:offset="0" android:color="#12345E" />
+                <item android:offset="0.5" android:color="#0B1E3A" />
+                <item android:offset="1" android:color="#071224" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.4815"
+                android:gradientRadius="40"
+                android:type="radial">
+                <item android:offset="0" android:color="#8C0071E3" />
+                <item android:offset="1" android:color="#000071E3" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

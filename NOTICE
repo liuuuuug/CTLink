@@ -1,0 +1,201 @@
+CTLink (mcarplay-ct5-source derivative)
+Copyright (C) 2026 CTLink contributors
+
+Licensed under the GNU General Public License, version 3 only
+(GPL-3.0-only). See the root LICENSE file for the complete, unmodified
+text of the GNU General Public License, Version 3, 29 June 2007.
+
+Prepared for public open-source release on 2026-12-30 (Asia/Shanghai).
+This NOTICE documents the actual source lineage of the code in this
+repository and preserves all upstream copyright and permission notices.
+
+========================================================================
+1. UPSTREAM BASELINE AND SOURCE LINEAGE
+========================================================================
+
+1.1 Direct baseline: liuuuuug/CT5-CarWith-Bridge ("mcarplay-ct5-source")
+    Repository : https://github.com/liuuuuug/CT5-CarWith-Bridge
+    Baseline   : Git HEAD 02058842520e918b13daf18f81a3f4f757e6b212
+                 ("CT5 A2LL: dedicated iAP2 timing, late 0x4301 endpoint
+                 handling, CT5 phase diagnostics and SETUP response capture")
+    Commit date: 2026-12-27 11:11:09 +0800
+    Content    : Whole-tree baseline, including the CT5/GM A2LL profile,
+                 iAP2/RFCOMM session handling, CarWith/CarLife bridge,
+                 diagnostics, Android application shell and documentation.
+    Local state: The working copy used for this release is a shallow clone
+                 (single commit); it is modified by the 2026-12-28..30
+                 changes listed in section 3.
+
+1.2 Primary upstream: wangxso/mcarplay (and its MIT ancestor CarDeck)
+    Repository : https://github.com/wangxso/mcarplay
+    Ancestor   : https://github.com/shaonialife/cardeck
+    License    : MIT (see section 2 for the verbatim notice)
+    Content    : Core application architecture, AirPlay/iAP2/CarWith
+                 protocol stack, user interface, test suite, README and
+                 design documents inherited through the CT5 baseline.
+    Note       : This repository is NOT the official wangxso/mcarplay
+                 project. References to wangxso/mcarplay in inherited
+                 README, docs and update-check code denote the upstream
+                 project, not this fork's release channel.
+
+1.3 Merged implementation source: ezn24/DroidCar
+    Repository : https://github.com/ezn24/DroidCar
+    Baseline   : Git HEAD dd100c2b2fe2cb8232a2216c6f6c707c5d4b7b19
+                 ("Note what restarted the S24 Ultra")
+    Commit date: 2026-12-28 02:34:40 +0800
+    Copyright  : Copyright (C) 2026 ezn24
+    License    : GNU General Public License, version 3 or later
+                 (GPL-3.0-or-later). Under GPLv3 section 13, this
+                 permission allows relicensing the combined derivative
+                 work as GPL-3.0-only, which this repository does.
+    Verbatim upstream NOTICE retained at:
+                 docs/licenses/DroidCar-NOTICE.txt
+    Verbatim upstream GPL-3.0 text retained at: root LICENSE
+
+    Actual code copied or ported from DroidCar (verified by line-level
+    comparison against the CT5 baseline and DroidCar HEAD above):
+      - AirPlay client, binary plist / TLV8 encoding, SRP-6a pairing,
+        stream cipher and pairing test fixtures:
+        app/src/main/java/com/mcarplay/app/airplay/
+        app/src/test/java/com/mcarplay/app/airplay/
+      - iAP2 LINK engine, CSM/control codecs, sender session,
+        MfiLengthMemory (including certificate-derived challenge length),
+        and corresponding tests:
+        app/src/main/java/com/mcarplay/app/iap2/
+        app/src/test/java/com/mcarplay/app/iap2/
+      - Virtual iAP2 link / MIB3 burst / session-restart behaviour:
+        app/src/main/java/com/mcarplay/app/airplay/VirtualIap2Link.kt
+      - Transport channel, Bluetooth client/server, network endpoint
+        discovery/resolver, CarPlay mDNS advertiser:
+        app/src/main/java/com/mcarplay/app/transport/,
+        app/src/main/java/com/mcarplay/app/bt/,
+        app/src/main/java/com/mcarplay/app/net/
+      - Audio/video senders, AAC-LC encoder, audio profile memory:
+        app/src/main/java/com/mcarplay/app/audio/,
+        app/src/main/java/com/mcarplay/app/video/
+      - Main activity, service, media listener, input/HID, UI helpers:
+        app/src/main/java/com/mcarplay/app/MainActivity.kt,
+        app/src/main/java/com/mcarplay/app/service/,
+        app/src/main/java/com/mcarplay/app/media/,
+        app/src/main/java/com/mcarplay/app/input/,
+        app/src/main/java/com/mcarplay/app/ui/
+      - Remote/debug bridge source set:
+        app/src/remote/java/com/mcarplay/app/bridge/,
+        app/src/remote/java/com/mcarplay/app/usb/
+    Many of these files were already present in the CT5 baseline; the
+    certificate-derived MFi challenge (MfiLengthMemory.lengthForCertificate
+    and its VirtualIap2Link call site), the 32B CT5 challenge window and
+    the DroidCar-aligned MIB3 burst fields were ported during
+    2026-12-30. Package names were adapted from io.github.ezn24.droidcar
+    to com.mcarplay.app.
+
+    DroidCar's internal third-party ports are NOT included in this
+    repository and are NOT claimed as code sources here:
+      - FT (Apache-2.0, OneAboveAll1964): DroidCar carlife/ and iccoa/
+        modules. This repository's carlife/ implementation derives from
+        wangxso/mcarplay / CarWith integration and has ~0% line overlap
+        with DroidCar/FT carlife/.
+      - AARE (GPL-3.0, prototux/AARE) and aasdk proto definitions
+        (f1x.studio / OpenCarDev): Android Auto aap/, aa/, carapp/.
+        No such directories exist here.
+      - Morphe Manager (GPL-3.0) phone UI and Material Symbols icons
+        (Apache-2.0, Google LLC): no such directories or icon paths exist.
+    These exclusions are recorded to prevent false attribution.
+
+========================================================================
+2. PRESERVED UPSTREAM MIT NOTICE (CarDeck / wangxso/mcarplay)
+========================================================================
+
+The following MIT copyright and permission notice is retained unchanged
+as required by the MIT license. A verbatim copy is also kept at
+docs/licenses/CarDeck-MIT.txt.
+
+MIT License
+
+Copyright (c) 2026 lizhihua
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+========================================================================
+3. MODIFICATIONS MADE IN THIS REPOSITORY (2026-12-28 .. 2026-12-30)
+========================================================================
+
+Relative to liuuuuug/CT5-CarWith-Bridge @ 0205884:
+
+  * CT5 / GM A2LL wireless CarPlay + CarWith bridge stabilization:
+      - iAP2 LINK generation/state reset on peer SYN and marker handling;
+      - real Bluetooth MAC identity (88:2F:92:C8:AE:4E) unified through
+        PhoneIdentity / DeviceIdentity / BtSession;
+      - inbound handshake verification and session ownership commit
+        (BtSessionGate) to eliminate competing RFCOMM sessions;
+      - tunnel MFi challenge driven by the 0xAA01 EC/RSA certificate type
+        (32B first attempt for the 612B EC certificate on CT5), with
+        certificate-derived length overriding poisoned silent memory;
+      - MIB3 startup burst field alignment (0x4E0D placement, 0x4E0A "zh",
+        NUL-terminated CSM strings);
+      - full plaintext, untruncated protocol and diagnostic logging;
+      - CT5 curved-display full-canvas geometry (1896x554, safeArea
+        (178,74,1344,474), sloped right-inset estimation);
+      - native 1896x554 passthrough (ct5_video_supersample=1) restored for
+        clarity, touch accuracy and framerate;
+      - VIDEO_ENCODER_INIT request fps raised from 30 to 60 for single-
+        variable framerate evaluation on CarWith.
+  * Remote/debug bridge, cloud capture controls, single-variable registry
+    (LiveLabRegistry), and associated unit tests.
+  * Licensing and release documentation migrated to GPL-3.0-only with
+    this NOTICE, THIRD_PARTY_NOTICES.md, DISCLAIMER.md, BUILD.md and
+    updated README.md / README.zh-CN.md.
+
+No Apple, GM/Cadillac, Xiaomi or Baidu private keys, certificates,
+firmware images or extracted device credentials are included.
+
+Third-party build/runtime/test dependencies and their individual licenses
+are listed in THIRD_PARTY_NOTICES.md. Their licenses are separate from and
+not replaced by this project's GPL-3.0-only license.
+
+========================================================================
+4. TRADEMARKS AND APP ICON ARTWORK
+========================================================================
+
+"CarPlay" and "AirPlay" are trademarks of Apple Inc.
+"Cadillac", "凯迪拉克", "CT5" and the Cadillac crest are trademarks and
+device marks of General Motors LLC and its affiliates.
+"Xiaomi", "小米", "MI", "米", "CarWith" and "小米 CarLife" are trademarks,
+trade names and device marks of Xiaomi Corporation and its affiliates.
+"Baidu CarLife" is a trademark of Baidu, Inc.
+
+All such names are used descriptively solely to identify the head unit,
+phone and software components this unofficial experimental project targets.
+No affiliation, authorization, certification, sponsorship or endorsement by
+any of these rights holders is stated or implied. All trademark and related
+intellectual property rights remain with their respective owners.
+
+The application launcher icon (app/src/main/res/drawable/
+ic_launcher_background.xml, ic_launcher_foreground.xml and
+ic_launcher_monochrome.xml) is an original vector artwork created for this
+repository and licensed under GPL-3.0-only along with the source code.
+Its shield outline and cross-with-diagonals ("米") strokes are abstract
+functional references to the CT5/Cadillac head unit and Xiaomi phone/CarWith
+bridge; they are NOT the official Cadillac/GM crest and NOT the official
+Xiaomi "MI" logo or any other official trademark artwork. No official logo,
+certification mark, firmware asset, private key or certificate from Apple,
+GM/Cadillac, Xiaomi or Baidu is included in this distribution.
+
+Upon request by a rights holder, the maintainers will remove or further
+abstract the icon artwork. See DISCLAIMER.md for the full Chinese notice.

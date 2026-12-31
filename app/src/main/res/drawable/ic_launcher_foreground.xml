@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 原创图标前景：凯迪拉克盾徽轮廓 + 小米「米」字，横笔化为手机到车机的无线桥接光弧。
+     主体全部落在自适应图标 66dp 安全区内。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 凯迪拉克盾形 -->
+    <path
+        android:fillColor="#DB091A33"
+        android:pathData="M32,28 H76 V51 C76,66 65,75 54,81 C43,75 32,66 32,51 Z"
+        android:strokeColor="#E8F4FF"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.8" />
+    <!-- 「米」字竖笔 -->
+    <path
+        android:pathData="M54,35 V70"
+        android:strokeColor="#E8F4FF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <!-- 「米」字横笔：手机端 -> 车机端的桥接光弧 -->
+    <path
+        android:pathData="M39,55 Q54,43 69,55"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:startX="39"
+                android:startY="55"
+                android:endX="69"
+                android:endY="44"
+                android:type="linear">
+                <item android:offset="0" android:color="#0071E3" />
+                <item android:offset="0.55" android:color="#3CC7FF" />
+                <item android:offset="1" android:color="#B7F0FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- 「米」字四角斜笔 -->
+    <path
+        android:pathData="M43,41 L48,46 M65,41 L60,46 M43,65 L48,60 M65,65 L60,60"
+        android:strokeColor="#8FD3FF"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round" />
+    <!-- 手机端节点 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,51.8 A3.2,3.2 0,1 0,39 58.2 A3.2,3.2 0,1 0,39 51.8 Z" />
+    <!-- 车机端节点与无线波纹 -->
+    <path
+        android:fillColor="#7DE0FF"
+        android:pathData="M69,51.8 A3.2,3.2 0,1 0,69 58.2 A3.2,3.2 0,1 0,69 51.8 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M69,49.2 A5.8,5.8 0,1 0,69 60.8 A5.8,5.8 0,1 0,69 49.2 Z"
+        android:strokeColor="#997DE0FF"
+        android:strokeWidth="1.4" />
+</vector>
